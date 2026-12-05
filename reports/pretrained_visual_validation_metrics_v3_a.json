@@ -1,0 +1,27 @@
+{
+  "experiment": "v3_a",
+  "best_epoch": 1,
+  "checkpoint": "C:\\TruthLens_AI\\visual_model\\pretrained_visual_model_stratified_v3_a.pth",
+  "metrics": {
+    "loss": 0.6105801956231223,
+    "decision_threshold": 0.5,
+    "video_count": 30,
+    "accuracy": 0.5666666666666667,
+    "precision": 0.5714285714285714,
+    "recall": 0.5333333333333333,
+    "f1": 0.5517241379310345,
+    "confusion_matrix_real_fake": [
+      [
+        9,
+        6
+      ],
+      [
+        7,
+        8
+      ]
+    ],
+    "real_video_count": 15,
+    "false_positives_on_real": 6,
+    "false_positive_rate_on_real": 0.4
+  }
+}

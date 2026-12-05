@@ -1,0 +1,62 @@
+TRUTHLENS AI - OPTIMAL TEST RESOLUTION MATCHING
+=================================================================
+
+Matching algorithm: Hungarian algorithm
+Strategy: Maximum valid pairs, then minimum total difference
+Maximum relative difference: 10.0%
+
+Original Real videos: 15
+Original Fake videos: 15
+Matched pairs: 7
+Matched Real videos: 7
+Matched Fake videos: 7
+Unmatched Real videos: 8
+Unmatched Fake videos: 8
+
+Mean resolution difference: 1.75%
+Maximum resolution difference: 6.25%
+Total resolution difference: 12.28%
+
+MATCHED PAIRS
+-----------------------------------------------------------------
+1. Real: arabic_real_Real_1215.mp4 | Fake: german_fake_Fake_1462.mp4 | Difference: 6.25%
+2. Real: arabic_real_Real_144.mp4 | Fake: hindi_fake_Fake_296.mp4 | Difference: 4.86%
+3. Real: arabic_real_Real_2117.mp4 | Fake: hindi_fake_Fake_33.mp4 | Difference: 1.17%
+4. Real: english_real_Real_1328.mp4 | Fake: english_fake_Fake_1798.mp4 | Difference: 0.00%
+5. Real: english_real_Real_2618.mp4 | Fake: english_fake_Fake_1873.mp4 | Difference: 0.00%
+6. Real: english_real_Real_2803.mp4 | Fake: english_fake_Fake_2020.mp4 | Difference: 0.00%
+7. Real: english_real_Real_3408.mp4 | Fake: english_fake_Fake_3159.mp4 | Difference: 0.00%
+
+UNMATCHED REAL VIDEOS
+-----------------------------------------------------------------
+arabic_real_Real_2585.mp4
+english_real_Real_3008.mp4
+german_real_Real_2414.mp4
+german_real_Real_680.mp4
+german_real_Real_972.mp4
+hindi_real_Real_1799.mp4
+hindi_real_Real_499.mp4
+hindi_real_Real_604.mp4
+
+UNMATCHED FAKE VIDEOS
+-----------------------------------------------------------------
+arabic_fake_Fake_1472.mp4
+arabic_fake_Fake_2025.mp4
+arabic_fake_Fake_2883.mp4
+arabic_fake_Fake_640.mp4
+german_fake_Fake_2632.mp4
+german_fake_Fake_2953.mp4
+german_fake_Fake_428.mp4
+hindi_fake_Fake_1487.mp4
+
+LIMITATIONS
+-----------------------------------------------------------------
+Matching is based only on original pixel resolution.
+It does not control for aspect ratio, language, compression,
+identity, duration, or other dataset differences.
+
+The matched subset is smaller than the original test set.
+Its results must be interpreted cautiously.
+
+This experiment is diagnostic only.
+Do not use it to tune model weights or thresholds.

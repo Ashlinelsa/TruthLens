@@ -1,0 +1,13 @@
+torch
+torchvision
+streamlit
+opencv-python
+imageio-ffmpeg
+librosa
+numpy
+pandas
+Pillow
+scikit-learn
+matplotlib
+joblib
+faster-whisper

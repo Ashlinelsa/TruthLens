@@ -1,0 +1,14 @@
+video_id,actual_class,v3_a_prediction,v3_a_error_category,v3_b_prediction,v3_b_error_category,cross_model_error_group,source_resolution_mp,source_aspect_ratio,source_file_size_mb,source_duration_seconds,v3_a_video_fake_probability,v3_b_video_fake_probability
+hindi_real_Real_857,Real,Fake,false_positive_real,Fake,false_positive_real,misclassified_by_both,1.01088,0.8666666666666667,2.6262292861938477,7.0,0.5641756534576416,0.7298515915870667
+english_fake_Fake_119,Fake,Real,false_negative_fake,Real,false_negative_fake,misclassified_by_both,2.0736,1.7777777777777777,4.3037872314453125,18.0,0.27450074553489684,0.28269665837287905
+arabic_fake_Fake_2133,Fake,Real,false_negative_fake,Real,false_negative_fake,misclassified_by_both,1.20744,1.0351851851851852,8.150189399719238,32.04,0.3722082406282425,0.35008582174777986
+english_real_Real_1289,Real,Fake,false_positive_real,Fake,false_positive_real,misclassified_by_both,2.0736,1.7777777777777777,2.5084524154663086,12.0,0.7530312895774841,0.7805344343185425
+english_fake_Fake_2235,Fake,Real,false_negative_fake,Real,false_negative_fake,misclassified_by_both,2.0736,1.7777777777777777,2.482996940612793,9.050227090569063,0.4492730855941772,0.4526923418045044
+hindi_real_Real_1912,Real,Fake,false_positive_real,Fake,false_positive_real,misclassified_by_both,1.18368,1.0148148148148148,7.085491180419922,20.02,0.7047976136207581,0.6803664922714233
+arabic_real_Real_2719,Real,Fake,false_positive_real,Fake,false_positive_real,misclassified_by_both,0.95472,0.8185185185185185,7.791306495666504,44.01063333333333,0.6361097455024719,0.8439849495887757
+arabic_fake_Fake_2724,Fake,Real,false_negative_fake,Real,false_negative_fake,misclassified_by_both,1.1232,0.9629629629629629,0.7305135726928711,6.0,0.25507386326789855,0.3460289716720581
+english_fake_Fake_345,Fake,Real,false_negative_fake,Real,false_negative_fake,misclassified_by_both,2.0736,1.7777777777777777,1.294499397277832,7.048708333333333,0.2875054359436035,0.366482675075531
+arabic_real_Real_22,Real,Fake,false_positive_real,Fake,false_positive_real,misclassified_by_both,1.40616,1.2055555555555555,1.1883916854858398,6.006,0.6211067318916321,0.6512805819511414
+hindi_fake_Fake_1419,Fake,Real,false_negative_fake,Fake,correct_fake,misclassified_by_v3_a_only,3.50592,0.9510416666666667,4.198946952819824,9.050708333333333,0.4743477404117584,0.5420727849006652
+hindi_real_Real_95,Real,Fake,false_positive_real,Fake,false_positive_real,misclassified_by_both,1.42992,1.2259259259259259,6.344562530517578,23.0,0.6711494088172912,0.743905246257782
+english_fake_Fake_3923,Fake,Real,false_negative_fake,Fake,correct_fake,misclassified_by_v3_a_only,2.0736,1.7777777777777777,2.3078575134277344,7.048708333333333,0.4432623744010925,0.6670608043670654

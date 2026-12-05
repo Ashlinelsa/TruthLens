@@ -1,0 +1,68 @@
+TRUTHLENS AI - FINAL INDEPENDENT TEST EVALUATION
+=================================================================
+
+Test videos: 30
+Real videos: 15
+Fake videos: 15
+
+FROZEN FUSION CONFIGURATION
+-----------------------------------------------------------------
+Visual weight: 0.3333
+Audio weight:  0.3333
+Text weight:   0.3333
+Threshold:     0.45
+
+MODEL PERFORMANCE
+-----------------------------------------------------------------
+
+VISUAL
+Accuracy:  0.5000
+Precision: 0.5000
+Recall:    0.6667
+F1-score:  0.5714
+Confusion matrix [[TN, FP], [FN, TP]]:
+[[5, 10], [5, 10]]
+
+AUDIO
+Accuracy:  0.4667
+Precision: 0.4800
+Recall:    0.8000
+F1-score:  0.6000
+Confusion matrix [[TN, FP], [FN, TP]]:
+[[2, 13], [3, 12]]
+
+TEXT
+Accuracy:  0.5333
+Precision: 0.5333
+Recall:    0.5333
+F1-score:  0.5333
+Confusion matrix [[TN, FP], [FN, TP]]:
+[[8, 7], [7, 8]]
+
+FUSION
+Accuracy:  0.5333
+Precision: 0.5217
+Recall:    0.8000
+F1-score:  0.6316
+Confusion matrix [[TN, FP], [FN, TP]]:
+[[4, 11], [3, 12]]
+
+FUSION CLASSIFICATION REPORT
+-----------------------------------------------------------------
+              precision    recall  f1-score   support
+
+        Real       0.57      0.27      0.36        15
+        Fake       0.52      0.80      0.63        15
+
+    accuracy                           0.53        30
+   macro avg       0.55      0.53      0.50        30
+weighted avg       0.55      0.53      0.50        30
+
+METHODOLOGY NOTES
+-----------------------------------------------------------------
+1. Only the reserved test predictions were evaluated.
+2. Fusion weights were frozen using validation results.
+3. Fusion threshold was frozen at 0.45.
+4. Fusion combines the three fake probabilities.
+5. Individual predictions use each model's stored labels.
+6. Results describe this sampled dataset, not all social media videos.

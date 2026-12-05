@@ -1,0 +1,168 @@
+
+TRUTHLENS AI - AUDIO BASELINE EXPERIMENT REPORT
+================================================
+
+1. DATASET DETAILS
+
+Training videos: 140
+Validation videos: 30
+Test videos: 30
+
+Classes:
+Real: 100 videos
+Fake: 100 videos
+
+Languages:
+Arabic
+English
+German
+Hindi
+
+All 200 audio samples were successfully processed.
+
+2. AUDIO FEATURE EXTRACTION
+
+Feature type: Mel Spectrogram
+Mel frequency bands: 128
+Time frames: 128
+Features per sample: 256
+
+Extracted features:
+- Mean of each Mel frequency band
+- Standard deviation of each Mel frequency band
+
+3. LOGISTIC REGRESSION - ORIGINAL BASELINE
+
+Training accuracy: 100%
+Validation accuracy: 60%
+
+Conclusion:
+The original model showed signs of overfitting.
+
+4. REGULARIZED LOGISTIC REGRESSION
+
+Regularization values tested:
+C = 0.001, 0.01, 0.1, 1.0, 10.0
+
+Selection method:
+5-fold Stratified Cross-Validation on training data.
+
+Selected C: 0.01
+
+Cross-validation accuracy: 61.43%
+Training accuracy: 79.29%
+Validation accuracy: 63.33%
+
+Validation confusion matrix:
+[[9, 6],
+ [5, 10]]
+
+Fake class:
+Precision: 62%
+Recall: 67%
+F1-score: 65%
+
+Conclusion:
+Regularization reduced training overfitting and improved
+validation accuracy from 60% to 63.33%.
+
+5. AUDIO CNN BASELINE
+
+Training samples: 140
+Validation samples: 30
+
+Best validation accuracy: 63.33%
+
+Test accuracy: 46.67%
+
+Test precision: 48%
+Test recall: 80%
+Test F1-score: 60%
+
+Conclusion:
+The CNN showed weak classification performance and
+did not demonstrate reliable generalization.
+
+Note:
+The test set has already been evaluated. It must not be
+used for further model selection or tuning.
+
+6. LANGUAGE-ONLY BASELINE
+
+Input:
+Language category only.
+
+Languages:
+Arabic, English, German, Hindi.
+
+Training accuracy: 50.71%
+Validation accuracy: 46.67%
+
+Validation confusion matrix:
+[[4, 11],
+ [5, 10]]
+
+Conclusion:
+Language alone achieved 46.67% validation accuracy.
+
+The regularized audio-feature model achieved 63.33%.
+This suggests that audio features provide information
+beyond the language category in this sample.
+
+7. LANGUAGE DISTRIBUTION
+
+TRAIN:
+Arabic: Real 18, Fake 19
+English: Real 22, Fake 21
+German: Real 15, Fake 15
+Hindi: Real 15, Fake 15
+
+VALIDATION:
+Arabic: Real 4, Fake 4
+English: Real 4, Fake 5
+German: Real 3, Fake 3
+Hindi: Real 4, Fake 3
+
+TEST:
+Arabic: Real 4, Fake 4
+English: Real 5, Fake 4
+German: Real 3, Fake 4
+Hindi: Real 3, Fake 3
+
+Conclusion:
+The dataset has reasonably balanced Real/Fake
+distributions across languages.
+
+8. DATA SPLIT INTEGRITY
+
+Training videos: 140
+Validation videos: 30
+Test videos: 30
+
+Overlapping video IDs:
+Train vs Validation: 0
+Train vs Test: 0
+Validation vs Test: 0
+
+Result:
+PASS - No video ID overlap between splits.
+
+9. OVERALL CONCLUSION
+
+The regularized Logistic Regression audio baseline
+achieved the best validation accuracy of 63.33%.
+
+The language-only baseline achieved 46.67%.
+
+The experiments suggest that the extracted audio
+features contain some potentially useful information
+for Real/Fake classification.
+
+However, current performance remains modest.
+The small dataset limits confidence in the results.
+
+Further experiments are required before claiming
+reliable audio deepfake detection.
+
+The test set remains reserved for final evaluation
+and must not be used for model tuning.

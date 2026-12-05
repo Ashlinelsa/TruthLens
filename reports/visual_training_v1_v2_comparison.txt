@@ -1,0 +1,61 @@
+TRUTHLENS AI - V1 VS V2 TRAINING COMPARISON
+=================================================================
+
+MODEL CONFIGURATION
+-----------------------------------------------------------------
+Architecture: ResNet18
+Pretrained weights: ImageNet
+Trainable parameters: 1,026
+Dataset: Stratified video-level split
+Training videos: 140
+Validation videos: 30
+Reserved test videos: 30
+
+TRAINING EPOCHS
+-----------------------------------------------------------------
+V1 epochs completed: 5
+V2 epochs completed: 5
+
+BEST METRIC COMPARISON
+-----------------------------------------------------------------
+Metric                      V1             V2             
+-----------------------------------------------------------------
+Training Loss               0.4427 (E5)    0.4541 (E5)    
+Training Accuracy (%)       78.57% (E5)    78.14% (E5)    
+Validation Loss             0.5974 (E3)    0.5838 (E1)    
+Validation Accuracy (%)     72.00% (E5)    69.33% (E2)    
+
+VALIDATION THRESHOLD EXPERIMENTS
+-----------------------------------------------------------------
+V1 best validation threshold: 0.30
+V1 best validation F1-score: 0.7097
+V2 best validation threshold: 0.40
+V2 best validation F1-score: 0.7059
+
+V2 EARLY STOPPING
+-----------------------------------------------------------------
+Maximum epochs: 15
+Patience: 4
+Actual epochs completed: 5
+Best validation-loss epoch: 1
+Best validation loss: 0.5838
+
+OBSERVATIONS
+-----------------------------------------------------------------
+1. V2 training loss decreased throughout training.
+2. V2 validation loss was lowest at epoch 1.
+3. V2 early stopping prevented additional training.
+4. V1 achieved slightly higher best validation accuracy.
+5. V1 and V2 achieved similar best validation F1-scores in their separate threshold experiments.
+6. Neither model can be declared superior from these small validation results alone.
+
+EXPERIMENT LIMITATIONS
+-----------------------------------------------------------------
+The validation set contains only 30 videos.
+The models use different checkpoint-selection procedures.
+Threshold results are validation-only, not independent test results.
+Further manipulation-specific model development is needed.
+
+CONCLUSION
+-----------------------------------------------------------------
+V2 demonstrates successful implementation of deterministic training and early stopping. However, it does not establish a clear performance improvement over V1.

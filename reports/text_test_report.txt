@@ -1,0 +1,26 @@
+
+TruthLens AI - Text Model Test Evaluation
+
+Test videos: 30
+Real videos: 15
+Fake videos: 15
+
+Accuracy:  0.5333
+Precision: 0.5333
+Recall:    0.5333
+F1-score:  0.5333
+
+Confusion Matrix:
+[[8 7]
+ [7 8]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+        Real       0.53      0.53      0.53        15
+        Fake       0.53      0.53      0.53        15
+
+    accuracy                           0.53        30
+   macro avg       0.53      0.53      0.53        30
+weighted avg       0.53      0.53      0.53        30
+

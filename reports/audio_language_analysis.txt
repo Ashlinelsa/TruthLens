@@ -1,0 +1,96 @@
+# TruthLens AI – Audio Model Language-Wise Performance Analysis
+
+## 1. Objective
+
+This experiment investigates whether the audio classification models perform consistently across four languages: Arabic, English, German and Hindi.
+
+Two audio models were compared:
+- Convolutional Neural Network (CNN)
+- Regularized Logistic Regression
+
+Only the training and validation datasets were used. The held-out test dataset was not accessed.
+
+## 2. Dataset
+
+| Split | Videos | Real | Fake |
+|---|---:|---:|---:|
+| Training | 140 | 70 | 70 |
+| Validation | 30 | 15 | 15 |
+| Test | 30 | 15 | 15 |
+
+The validation dataset contained:
+- Arabic: 8 videos
+- English: 9 videos
+- German: 6 videos
+- Hindi: 7 videos
+
+## 3. CNN Language-Wise Results
+
+| Language | Samples | Accuracy | Precision | Recall | F1-score |
+|---|---:|---:|---:|---:|---:|
+| Arabic | 8 | 50.00% | 50.00% | 100% | 66.67% |
+| English | 9 | 66.67% | 62.50% | 100% | 76.92% |
+| German | 6 | 66.67% | 60.00% | 100% | 75.00% |
+| Hindi | 7 | 71.43% | 60.00% | 100% | 75.00% |
+
+The CNN predicted all 30 validation videos as Fake. It therefore demonstrated a strong bias toward the Fake class.
+
+## 4. Logistic Regression Language-Wise Results
+
+The regularization parameter was selected through five-fold stratified cross-validation using training data only.
+
+Selected C value: 1.0
+
+Training-only cross-validation accuracy: 62.14%
+
+| Language | Samples | Accuracy | Precision | Recall | F1-score |
+|---|---:|---:|---:|---:|---:|
+| Arabic | 8 | 37.50% | 33.33% | 25.00% | 28.57% |
+| English | 9 | 66.67% | 75.00% | 60.00% | 66.67% |
+| German | 6 | 66.67% | 100% | 33.33% | 50.00% |
+| Hindi | 7 | 71.43% | 100% | 33.33% | 50.00% |
+
+Overall validation accuracy: 60.00%
+
+Predictions:
+- Real: 21
+- Fake: 9
+
+Unlike the CNN, Logistic Regression did not classify every sample as Fake. However, it missed several Fake videos, particularly in German and Hindi.
+
+## 5. Comparison
+
+| Metric | CNN | Logistic Regression |
+|---|---:|---:|
+| Validation accuracy | 63.33% | 60.00% |
+| Predicted Real | 0 | 21 |
+| Predicted Fake | 30 | 9 |
+| Fake recall | 100% | 53.33% |
+
+The CNN achieved slightly higher validation accuracy, but its predictions were heavily biased toward Fake. Logistic Regression produced more balanced class predictions, although its Fake recall was lower.
+
+Both models achieved identical accuracy for English, German and Hindi. Arabic had the lowest Logistic Regression accuracy.
+
+## 6. Interpretation
+
+The results indicate that audio-only classification remains challenging on this small multilingual dataset.
+
+The CNN's perfect Fake recall should not be interpreted as strong detection performance because it classified every validation sample as Fake.
+
+Logistic Regression demonstrated a different prediction pattern, identifying more Real samples but missing a substantial number of Fake samples.
+
+The small number of validation examples per language limits the reliability of language-wise comparisons. These findings do not establish that one language is inherently more difficult than another.
+
+## 7. Conclusion
+
+The experiment demonstrates that model architecture affects prediction behaviour and class bias.
+
+Neither audio model is sufficiently reliable as an independent video-verification system.
+
+For TruthLens AI, audio analysis should therefore be treated as a supporting modality alongside visual and textual evidence.
+
+The results also support the need for multimodal fusion and explainable output that communicates uncertainty rather than making unsupported claims.
+
+**Experimental limitation:** These are preliminary results from a 200-video sample. They should not be generalized to all multilingual social media videos.
+
+**Data integrity:** The held-out test set was not accessed during this language-wise analysis.

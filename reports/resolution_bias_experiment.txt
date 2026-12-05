@@ -1,0 +1,42 @@
+TRUTHLENS AI - RESOLUTION-ONLY BIAS EXPERIMENT
+=================================================================
+
+Dataset: Stratified training subset
+Total videos: 140
+Real videos: 70
+Fake videos: 70
+
+MODEL
+-----------------------------------------------------------------
+StandardScaler + Logistic Regression
+Features: Width, height, total pixel resolution
+Evaluation: 5-fold stratified cross-validation
+
+CROSS-VALIDATION RESULTS
+-----------------------------------------------------------------
+Accuracy:
+  Mean: 0.6643
+  Standard deviation: 0.0735
+Precision:
+  Mean: 0.6985
+  Standard deviation: 0.0699
+Recall:
+  Mean: 0.5857
+  Standard deviation: 0.1884
+F1:
+  Mean: 0.6193
+  Standard deviation: 0.1302
+
+INTERPRETATION
+-----------------------------------------------------------------
+This experiment measures how much label information
+is associated with video resolution alone.
+
+High performance suggests resolution may be a useful
+dataset shortcut for distinguishing the two classes.
+
+It does not prove that the ResNet18 model uses resolution.
+It does not prove that resolution causes model errors.
+
+This is a training-subset experiment, not an independent
+test-set evaluation.

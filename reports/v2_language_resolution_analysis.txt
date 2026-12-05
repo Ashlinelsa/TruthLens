@@ -1,0 +1,148 @@
+TRUTHLENS AI - LANGUAGE AND RESOLUTION ERROR ANALYSIS
+======================================================================
+
+Model: pretrained_visual_model_stratified_v2.pth
+Dataset: Reserved test set
+Prediction source: Existing V2 predictions
+Resolution source: Original test video metadata
+Retraining: No
+Threshold changes: None
+
+Total videos analyzed: 30
+Median pixel resolution: 1253120
+
+OVERALL RESOLUTION GROUP PERFORMANCE
+----------------------------------------------------------------------
+
+Lower resolution
+Videos: 15
+Correct predictions: 9
+Incorrect predictions: 6
+Accuracy: 60.00%
+Mean pixel resolution: 708283
+Median pixel resolution: 864000
+
+Higher resolution
+Videos: 15
+Correct predictions: 6
+Incorrect predictions: 9
+Accuracy: 40.00%
+Mean pixel resolution: 2281061
+Median pixel resolution: 2073600
+
+LANGUAGE AND RESOLUTION GROUP PERFORMANCE
+----------------------------------------------------------------------
+
+ARABIC
+Total videos: 8
+Lower resolution:
+  Videos: 6
+  Correct: 2
+  Incorrect: 4
+  Accuracy: 33.33%
+Higher resolution:
+  Videos: 2
+  Correct: 0
+  Incorrect: 2
+  Accuracy: 0.00%
+
+ENGLISH
+Total videos: 9
+Lower resolution:
+  Videos: 1
+  Correct: 1
+  Incorrect: 0
+  Accuracy: 100.00%
+Higher resolution:
+  Videos: 8
+  Correct: 4
+  Incorrect: 4
+  Accuracy: 50.00%
+
+GERMAN
+Total videos: 7
+Lower resolution:
+  Videos: 4
+  Correct: 3
+  Incorrect: 1
+  Accuracy: 75.00%
+Higher resolution:
+  Videos: 3
+  Correct: 2
+  Incorrect: 1
+  Accuracy: 66.67%
+
+HINDI
+Total videos: 6
+Lower resolution:
+  Videos: 4
+  Correct: 3
+  Incorrect: 1
+  Accuracy: 75.00%
+Higher resolution:
+  Videos: 2
+  Correct: 0
+  Incorrect: 2
+  Accuracy: 0.00%
+
+ERROR ANALYSIS BY RESOLUTION
+----------------------------------------------------------------------
+
+Correct
+Video count: 15
+Mean pixel resolution: 1153317
+Median pixel resolution: 1142640
+Languages: {'german': 5, 'english': 5, 'hindi': 3, 'arabic': 2}
+
+False Positive
+Video count: 10
+Mean pixel resolution: 2107560
+Median pixel resolution: 2073600
+Languages: {'arabic': 3, 'hindi': 3, 'english': 3, 'german': 1}
+
+False Negative
+Video count: 5
+Mean pixel resolution: 1292960
+Median pixel resolution: 1218560
+Languages: {'arabic': 3, 'german': 1, 'english': 1}
+
+LANGUAGE-WISE RESOLUTION DISTRIBUTION
+----------------------------------------------------------------------
+
+ARABIC
+Mean pixel resolution: 1043728
+Median pixel resolution: 1124280
+Minimum pixel resolution: 262144
+Maximum pixel resolution: 1505520
+
+ENGLISH
+Mean pixel resolution: 1855520
+Median pixel resolution: 2073600
+Minimum pixel resolution: 110880
+Maximum pixel resolution: 2073600
+
+GERMAN
+Mean pixel resolution: 1132690
+Median pixel resolution: 921600
+Minimum pixel resolution: 262144
+Maximum pixel resolution: 2073600
+
+HINDI
+Mean pixel resolution: 1976971
+Median pixel resolution: 1146960
+Minimum pixel resolution: 262144
+Maximum pixel resolution: 4515840
+
+LIMITATIONS
+----------------------------------------------------------------------
+This analysis uses only 30 reserved test videos.
+Resolution groups are defined using the test-set median.
+Language and resolution may be associated with other
+dataset characteristics, including manipulation methods,
+compression, video sources and visual content.
+Small subgroup counts make accuracy estimates unstable.
+Observed associations do not establish causation.
+This analysis does not prove that the model relies on
+resolution or language.
+
+No retraining or threshold tuning was performed.

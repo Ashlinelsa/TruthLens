@@ -1,0 +1,8 @@
+real_video,fake_video,real_width,real_height,fake_width,fake_height,real_pixels,fake_pixels,relative_difference
+arabic_real_Real_1215.mp4,german_fake_Fake_1462.mp4,800,1080,1280,720,864000,921600,0.0625
+arabic_real_Real_144.mp4,hindi_fake_Fake_296.mp4,1058,1080,1112,1080,1142640,1200960,0.048561151079136694
+arabic_real_Real_2117.mp4,hindi_fake_Fake_33.mp4,1024,1080,1012,1080,1105920,1092960,0.01171875
+english_real_Real_1328.mp4,english_fake_Fake_1798.mp4,1920,1080,1920,1080,2073600,2073600,0.0
+english_real_Real_2618.mp4,english_fake_Fake_1873.mp4,1920,1080,1920,1080,2073600,2073600,0.0
+english_real_Real_2803.mp4,english_fake_Fake_2020.mp4,1920,1080,1920,1080,2073600,2073600,0.0
+english_real_Real_3408.mp4,english_fake_Fake_3159.mp4,1920,1080,1920,1080,2073600,2073600,0.0

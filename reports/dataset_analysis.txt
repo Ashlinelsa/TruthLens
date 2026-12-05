@@ -1,0 +1,60 @@
+
+==================================================
+       TruthLens AI - Dataset Analysis Report
+==================================================
+
+Dataset Location: datasets\deepfake-video-9.6k
+
+DATASET STATISTICS
+--------------------------------------------------
+Real videos : 200
+Fake videos : 200
+Total videos: 400
+
+VIDEO METADATA INSPECTION
+--------------------------------------------------
+
+Real sample video: arabic_real_Real_1006.mp4
+Duration: 22.02 seconds
+FPS: 23.98
+Resolution: 1028 x 1080
+Frames: 528
+
+Fake sample video: arabic_fake_Fake_104.mp4
+Duration: 8.36 seconds
+FPS: 25.00
+Resolution: 512 x 512
+Frames: 209
+
+CORRUPTED VIDEO CHECK
+--------------------------------------------------
+Real corrupted videos: 0
+Fake corrupted videos: 0
+
+AUDIO TRACK DETECTION
+--------------------------------------------------
+Real videos with audio: 200
+Real videos without audio: 0
+
+Fake videos with audio: 200
+Fake videos without audio: 0
+
+FOLDER STATUS
+--------------------------------------------------
+Dataset folder exists: True
+Real folder exists   : True
+Fake folder exists   : True
+
+NOTES
+--------------------------------------------------
+Corrupted-video detection checks whether OpenCV can
+open a video and read its first frame. It does not
+guarantee that the entire video is undamaged.
+
+Audio detection checks for a readable audio stream.
+A failed audio check can also indicate a processing
+or decoding error.
+
+==================================================
+              END OF REPORT
+==================================================

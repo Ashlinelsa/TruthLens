@@ -1,0 +1,83 @@
+TRUTHLENS AI - TRAINING DATASET BIAS ANALYSIS
+=================================================================
+
+Total training videos analyzed: 140
+Real training videos: 70
+Fake training videos: 70
+
+REAL VS FAKE TRAINING COMPARISON
+-----------------------------------------------------------------
+
+Average width
+  Real mean: 1503.54 pixels
+  Fake mean: 1104.89 pixels
+  Real median: 1920.00
+  Fake median: 851.00
+  Real standard deviation: 598.75
+  Fake standard deviation: 635.90
+  Mean difference (Fake - Real): -398.66 pixels
+
+Average height
+  Real mean: 1074.86 pixels
+  Fake mean: 856.66 pixels
+  Real median: 1080.00
+  Fake median: 1080.00
+  Real standard deviation: 286.45
+  Fake standard deviation: 321.16
+  Mean difference (Fake - Real): -218.20 pixels
+
+Average pixel resolution
+  Real mean: 1716781.71 pixels
+  Fake mean: 1089826.51 pixels
+  Real median: 2073600.00
+  Fake median: 914400.00
+  Real standard deviation: 1007186.81
+  Fake standard deviation: 943921.32
+  Mean difference (Fake - Real): -626955.20 pixels
+
+Average FPS
+  Real mean: 26.49 fps
+  Fake mean: 26.48 fps
+  Real median: 25.00
+  Fake median: 25.00
+  Real standard deviation: 5.33
+  Fake standard deviation: 3.73
+  Mean difference (Fake - Real): -0.01 fps
+
+Average duration
+  Real mean: 15.23 seconds
+  Fake mean: 22.04 seconds
+  Real median: 10.50
+  Fake median: 12.00
+  Real standard deviation: 11.29
+  Fake standard deviation: 20.10
+  Mean difference (Fake - Real): 6.80 seconds
+
+Average file size
+  Real mean: 3.12 MB
+  Fake mean: 4.36 MB
+  Real median: 2.04
+  Fake median: 2.38
+  Real standard deviation: 2.88
+  Fake standard deviation: 5.34
+  Mean difference (Fake - Real): 1.23 MB
+
+Average estimated bitrate
+  Real mean: 1809.11 kbps
+  Fake mean: 1830.22 kbps
+  Real median: 1443.40
+  Fake median: 1410.40
+  Real standard deviation: 1256.70
+  Fake standard deviation: 1692.39
+  Mean difference (Fake - Real): 21.11 kbps
+
+IMPORTANT LIMITATIONS
+-----------------------------------------------------------------
+This analysis describes the stratified training subset only.
+Differences may indicate potential dataset confounders.
+They do not prove that the model learned these features.
+This is a descriptive analysis, not a causal experiment.
+
+Duration is estimated from frame count divided by FPS.
+Estimated bitrate includes audio and container overhead.
+It is not a direct measurement of video-stream bitrate.

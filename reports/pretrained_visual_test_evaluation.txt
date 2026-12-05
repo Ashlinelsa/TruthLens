@@ -1,0 +1,79 @@
+TRUTHLENS AI - PRETRAINED VISUAL MODEL EVALUATION
+=======================================================
+
+Model: pretrained_visual_model.pth
+Reserved test videos: 31
+
+FRAME-LEVEL RESULTS
+----------------------------------------
+Frames: 155
+Accuracy: 63.23%
+Precision: 0.9091
+Recall: 0.2667
+F1-score: 0.4124
+Confusion Matrix:
+[[78  2]
+ [55 20]]
+              precision    recall  f1-score   support
+
+        Real       0.59      0.97      0.73        80
+        Fake       0.91      0.27      0.41        75
+
+    accuracy                           0.63       155
+   macro avg       0.75      0.62      0.57       155
+weighted avg       0.74      0.63      0.58       155
+
+
+VIDEO-LEVEL RESULTS
+----------------------------------------
+Videos: 31
+Accuracy: 64.52%
+Precision: 1.0000
+Recall: 0.2667
+F1-score: 0.4211
+Confusion Matrix:
+[[16  0]
+ [11  4]]
+              precision    recall  f1-score   support
+
+        Real       0.59      1.00      0.74        16
+        Fake       1.00      0.27      0.42        15
+
+    accuracy                           0.65        31
+   macro avg       0.80      0.63      0.58        31
+weighted avg       0.79      0.65      0.59        31
+
+
+INDIVIDUAL VIDEO PREDICTIONS
+----------------------------------------
+english_fake_Fake_2585: Actual=1, Predicted=0, Fake probability=0.1948, Frames=5
+hindi_real_Real_1295: Actual=0, Predicted=0, Fake probability=0.1299, Frames=5
+english_real_Real_16: Actual=0, Predicted=0, Fake probability=0.0727, Frames=5
+arabic_real_Real_323: Actual=0, Predicted=0, Fake probability=0.3257, Frames=5
+hindi_real_Real_2430: Actual=0, Predicted=0, Fake probability=0.1907, Frames=5
+arabic_real_Real_2237: Actual=0, Predicted=0, Fake probability=0.2517, Frames=5
+arabic_fake_Fake_2899: Actual=1, Predicted=1, Fake probability=0.5010, Frames=5
+arabic_fake_Fake_228: Actual=1, Predicted=0, Fake probability=0.1350, Frames=5
+hindi_fake_Fake_955: Actual=1, Predicted=0, Fake probability=0.2413, Frames=5
+hindi_real_Real_2333: Actual=0, Predicted=0, Fake probability=0.4679, Frames=5
+german_fake_Fake_813: Actual=1, Predicted=0, Fake probability=0.2383, Frames=5
+german_real_Real_1386: Actual=0, Predicted=0, Fake probability=0.0801, Frames=5
+english_real_Real_1328: Actual=0, Predicted=0, Fake probability=0.1096, Frames=5
+german_fake_Fake_349: Actual=1, Predicted=0, Fake probability=0.0135, Frames=5
+hindi_real_Real_1980: Actual=0, Predicted=0, Fake probability=0.2043, Frames=5
+arabic_real_Real_1215: Actual=0, Predicted=0, Fake probability=0.2201, Frames=5
+arabic_fake_Fake_2285: Actual=1, Predicted=1, Fake probability=0.6565, Frames=5
+arabic_fake_Fake_1690: Actual=1, Predicted=0, Fake probability=0.2234, Frames=5
+german_real_Real_695: Actual=0, Predicted=0, Fake probability=0.0365, Frames=5
+english_real_Real_3871: Actual=0, Predicted=0, Fake probability=0.0642, Frames=5
+arabic_fake_Fake_2093: Actual=1, Predicted=1, Fake probability=0.6104, Frames=5
+english_fake_Fake_1873: Actual=1, Predicted=0, Fake probability=0.4477, Frames=5
+english_real_Real_3860: Actual=0, Predicted=0, Fake probability=0.1176, Frames=5
+english_fake_Fake_1070: Actual=1, Predicted=0, Fake probability=0.1171, Frames=5
+german_fake_Fake_2138: Actual=1, Predicted=0, Fake probability=0.4898, Frames=5
+german_fake_Fake_1466: Actual=1, Predicted=0, Fake probability=0.0166, Frames=5
+hindi_real_Real_1799: Actual=0, Predicted=0, Fake probability=0.2095, Frames=5
+english_fake_Fake_3159: Actual=1, Predicted=0, Fake probability=0.1574, Frames=5
+arabic_real_Real_649: Actual=0, Predicted=0, Fake probability=0.1139, Frames=5
+hindi_real_Real_363: Actual=0, Predicted=0, Fake probability=0.3417, Frames=5
+german_fake_Fake_428: Actual=1, Predicted=1, Fake probability=0.7438, Frames=5

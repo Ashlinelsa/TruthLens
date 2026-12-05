@@ -1,0 +1,31 @@
+video,language,actual,predicted,fake_probability,frames,video_key,label,width,height,resolution_pixels,correct,error_type,resolution_group
+hindi_fake_Fake_296,hindi,1,1,0.6618,5,hindi_fake_fake_296,Fake,1112,1080,1200960,1,Correct,Lower resolution
+arabic_fake_Fake_640,arabic,1,0,0.246,5,arabic_fake_fake_640,Fake,1280,952,1218560,0,False Negative,Lower resolution
+arabic_real_Real_2585,arabic,0,1,0.4037,5,arabic_real_real_2585,Real,1394,1080,1505520,0,False Positive,Higher resolution
+german_real_Real_2414,german,0,0,0.3751,5,german_real_real_2414,Real,1920,1080,2073600,1,Correct,Higher resolution
+hindi_real_Real_604,hindi,0,1,0.6907,5,hindi_real_real_604,Real,2134,1920,4097280,0,False Positive,Higher resolution
+english_fake_Fake_2020,english,1,1,0.4246,5,english_fake_fake_2020,Fake,1920,1080,2073600,1,Correct,Higher resolution
+german_fake_Fake_1462,german,1,0,0.1866,5,german_fake_fake_1462,Fake,1280,720,921600,0,False Negative,Lower resolution
+arabic_fake_Fake_2025,arabic,1,0,0.3189,5,arabic_fake_fake_2025,Fake,892,1080,963360,0,False Negative,Lower resolution
+english_real_Real_2618,english,0,1,0.507,5,english_real_real_2618,Real,1920,1080,2073600,0,False Positive,Higher resolution
+arabic_real_Real_1215,arabic,0,1,0.549,5,arabic_real_real_1215,Real,800,1080,864000,0,False Positive,Lower resolution
+german_real_Real_680,german,0,0,0.3691,5,german_real_real_680,Real,1920,1080,2073600,1,Correct,Higher resolution
+hindi_fake_Fake_1487,hindi,1,1,0.8763,5,hindi_fake_fake_1487,Fake,512,512,262144,1,Correct,Lower resolution
+english_real_Real_3408,english,0,1,0.4816,5,english_real_real_3408,Real,1920,1080,2073600,0,False Positive,Higher resolution
+hindi_fake_Fake_33,hindi,1,1,0.4773,5,hindi_fake_fake_33,Fake,1012,1080,1092960,1,Correct,Lower resolution
+german_fake_Fake_428,german,1,1,0.8807,5,german_fake_fake_428,Fake,512,512,262144,1,Correct,Lower resolution
+arabic_fake_Fake_1472,arabic,1,1,0.9587,5,arabic_fake_fake_1472,Fake,512,512,262144,1,Correct,Lower resolution
+german_fake_Fake_2953,german,1,1,0.9489,5,german_fake_fake_2953,Fake,512,512,262144,1,Correct,Lower resolution
+german_real_Real_972,german,0,1,0.4482,5,german_real_real_972,Real,1920,1080,2073600,0,False Positive,Higher resolution
+english_real_Real_3008,english,0,0,0.2243,5,english_real_real_3008,Real,308,360,110880,1,Correct,Lower resolution
+hindi_real_Real_499,hindi,0,1,0.7407,5,hindi_real_real_499,Real,2352,1920,4515840,0,False Positive,Higher resolution
+german_fake_Fake_2632,german,1,1,0.878,5,german_fake_fake_2632,Fake,512,512,262144,1,Correct,Lower resolution
+hindi_real_Real_1799,hindi,0,1,0.6469,5,hindi_real_real_1799,Real,962,720,692640,0,False Positive,Lower resolution
+arabic_fake_Fake_2883,arabic,1,0,0.2896,5,arabic_fake_fake_2883,Fake,1280,1006,1287680,0,False Negative,Higher resolution
+english_fake_Fake_1798,english,1,0,0.2873,5,english_fake_fake_1798,Fake,1920,1080,2073600,0,False Negative,Higher resolution
+english_fake_Fake_1873,english,1,1,0.6144,5,english_fake_fake_1873,Fake,1920,1080,2073600,1,Correct,Higher resolution
+english_fake_Fake_3159,english,1,1,0.5563,5,english_fake_fake_3159,Fake,1920,1080,2073600,1,Correct,Higher resolution
+arabic_real_Real_144,arabic,0,0,0.3252,5,arabic_real_real_144,Real,1058,1080,1142640,1,Correct,Lower resolution
+english_real_Real_2803,english,0,0,0.3013,5,english_real_real_2803,Real,1920,1080,2073600,1,Correct,Higher resolution
+arabic_real_Real_2117,arabic,0,1,0.7161,5,arabic_real_real_2117,Real,1024,1080,1105920,0,False Positive,Lower resolution
+english_real_Real_1328,english,0,1,0.4637,5,english_real_real_1328,Real,1920,1080,2073600,0,False Positive,Higher resolution

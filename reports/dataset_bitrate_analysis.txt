@@ -1,0 +1,52 @@
+TRUTHLENS AI - VIDEO BITRATE ANALYSIS
+============================================================
+
+Total readable videos: 400
+Real videos: 200
+Fake videos: 200
+
+FILE SIZE
+----------------------------------------
+Real video count: 200
+Average: 2.90 MB
+Median: 2.01 MB
+Minimum: 0.27 MB
+Maximum: 15.01 MB
+Standard deviation: 2.58 MB
+
+Fake video count: 200
+Average: 4.43 MB
+Median: 2.43 MB
+Minimum: 0.32 MB
+Maximum: 34.87 MB
+Standard deviation: 5.28 MB
+
+Average difference (Fake - Real): 1.53 MB
+
+ESTIMATED TOTAL BITRATE
+----------------------------------------
+Real video count: 200
+Average: 1862.34 kbps
+Median: 1583.08 kbps
+Minimum: 281.20 kbps
+Maximum: 7907.53 kbps
+Standard deviation: 1223.41 kbps
+
+Fake video count: 200
+Average: 1863.55 kbps
+Median: 1413.99 kbps
+Minimum: 509.27 kbps
+Maximum: 12872.51 kbps
+Standard deviation: 1548.70 kbps
+
+Average difference (Fake - Real): 1.21 kbps
+
+IMPORTANT LIMITATION
+----------------------------------------
+Bitrate is estimated as file size multiplied by 8, divided
+by video duration. It represents total file bitrate, not
+video-stream bitrate alone. It includes audio and container
+overhead. It is a preliminary dataset diagnostic.
+
+Differences do not prove that the classifier uses bitrate.
+Further controlled experiments are required.

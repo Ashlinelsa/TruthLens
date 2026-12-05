@@ -1,0 +1,34 @@
+TRUTHLENS AI - DATASET FPS ANALYSIS
+============================================================
+
+Total readable videos: 400
+Real videos: 200
+Fake videos: 200
+
+REAL VIDEO STATISTICS
+----------------------------------------
+Video count: 200
+Average FPS: 26.41
+Median FPS: 25.00
+Minimum FPS: 23.98
+Maximum FPS: 50.00
+FPS standard deviation: 4.91
+
+FAKE VIDEO STATISTICS
+----------------------------------------
+Video count: 200
+Average FPS: 26.30
+Median FPS: 25.00
+Minimum FPS: 23.00
+Maximum FPS: 50.00
+FPS standard deviation: 3.34
+
+REAL VS FAKE COMPARISON
+----------------------------------------
+Average FPS difference (Fake - Real): -0.11
+
+INTERPRETATION
+----------------------------------------
+A large FPS difference may indicate dataset bias.
+FPS differences alone do not prove video manipulation.
+Further investigation is required.

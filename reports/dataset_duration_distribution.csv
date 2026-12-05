@@ -1,0 +1,19 @@
+duration_range,label,video_count,percentage
+Under 5 sec,Real,0,0.0
+Under 5 sec,Fake,3,1.5
+5-10 sec,Real,99,49.5
+5-10 sec,Fake,76,38.0
+10-15 sec,Real,44,22.0
+10-15 sec,Fake,34,17.0
+15-20 sec,Real,24,12.0
+15-20 sec,Fake,21,10.5
+20-30 sec,Real,18,9.0
+20-30 sec,Fake,13,6.5
+30-45 sec,Real,11,5.5
+30-45 sec,Fake,23,11.5
+45-60 sec,Real,2,1.0
+45-60 sec,Fake,12,6.0
+60-90 sec,Real,2,1.0
+60-90 sec,Fake,17,8.5
+90 sec and above,Real,0,0.0
+90 sec and above,Fake,1,0.5

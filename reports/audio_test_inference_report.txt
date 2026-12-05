@@ -1,0 +1,16 @@
+TRUTHLENS AI - AUDIO TEST INFERENCE
+===================================
+Test samples: 30
+Real samples: 15
+Fake samples: 15
+
+Accuracy: 0.4667
+Precision: 0.4800
+Recall: 0.8000
+F1-score: 0.6000
+
+Confusion matrix:
+[[ 2 13]
+ [ 3 12]]
+
+Predictions CSV: C:\TruthLens_AI\reports\audio_test_predictions.csv

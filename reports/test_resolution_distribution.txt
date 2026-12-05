@@ -1,0 +1,44 @@
+TRUTHLENS AI - TEST SET RESOLUTION DISTRIBUTION
+=================================================================
+
+Total test videos: 30
+Real videos: 15
+Fake videos: 15
+
+REAL VIDEO RESOLUTION
+-----------------------------------------------------------------
+Average width: 1564.80
+Median width: 1920.00
+Average height: 1120.00
+Median height: 1080.00
+Average pixel resolution: 1903328.00
+Median pixel resolution: 2073600.00
+Minimum pixels: 110880
+Maximum pixels: 4515840
+
+FAKE VIDEO RESOLUTION
+-----------------------------------------------------------------
+Average width: 1139.73
+Median width: 1112.00
+Average height: 853.20
+Median height: 1006.00
+Average pixel resolution: 1086016.00
+Median pixel resolution: 1092960.00
+Minimum pixels: 262144
+Maximum pixels: 2073600
+
+DIFFERENCE (FAKE - REAL)
+-----------------------------------------------------------------
+Average width difference: -425.07
+Average height difference: -266.80
+Average pixel resolution difference: -817312.00
+
+INTERPRETATION
+-----------------------------------------------------------------
+This report describes resolution differences in the
+reserved test set.
+
+It helps determine whether the training-set resolution
+pattern is also present in the test set.
+
+Descriptive differences do not establish causation.

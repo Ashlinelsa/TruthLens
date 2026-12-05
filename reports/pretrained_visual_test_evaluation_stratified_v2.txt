@@ -1,0 +1,90 @@
+TRUTHLENS AI - STRATIFIED VISUAL MODEL V2 EVALUATION
+=================================================================
+
+Model: pretrained_visual_model_stratified_v2.pth
+Dataset split: dataset_split_stratified.csv
+Evaluation data: Reserved test split only
+Reserved test videos: 30
+Real test videos: 15
+Fake test videos: 15
+Evaluated frames: 150
+Evaluated videos: 30
+
+FRAME-LEVEL RESULTS
+---------------------------------------------
+Accuracy: 57.33%
+Precision: 0.5775
+Recall: 0.5467
+F1-score: 0.5616
+Confusion Matrix:
+[[45 30]
+ [34 41]]
+              precision    recall  f1-score   support
+
+        Real       0.57      0.60      0.58        75
+        Fake       0.58      0.55      0.56        75
+
+    accuracy                           0.57       150
+   macro avg       0.57      0.57      0.57       150
+weighted avg       0.57      0.57      0.57       150
+
+
+VIDEO-LEVEL RESULTS
+---------------------------------------------
+Decision threshold: 0.40
+Threshold selected using validation data only.
+Accuracy: 50.00%
+Precision: 0.5000
+Recall: 0.6667
+F1-score: 0.5714
+Confusion Matrix:
+[[ 5 10]
+ [ 5 10]]
+              precision    recall  f1-score   support
+
+        Real       0.50      0.33      0.40        15
+        Fake       0.50      0.67      0.57        15
+
+    accuracy                           0.50        30
+   macro avg       0.50      0.50      0.49        30
+weighted avg       0.50      0.50      0.49        30
+
+
+INDIVIDUAL VIDEO PREDICTIONS
+---------------------------------------------
+arabic_fake_Fake_1472: Actual=1, Predicted=1, Fake probability=0.9587, Frames=5
+arabic_fake_Fake_2025: Actual=1, Predicted=0, Fake probability=0.3189, Frames=5
+arabic_fake_Fake_2883: Actual=1, Predicted=0, Fake probability=0.2896, Frames=5
+arabic_fake_Fake_640: Actual=1, Predicted=0, Fake probability=0.2460, Frames=5
+arabic_real_Real_1215: Actual=0, Predicted=1, Fake probability=0.5490, Frames=5
+arabic_real_Real_144: Actual=0, Predicted=0, Fake probability=0.3252, Frames=5
+arabic_real_Real_2117: Actual=0, Predicted=1, Fake probability=0.7161, Frames=5
+arabic_real_Real_2585: Actual=0, Predicted=1, Fake probability=0.4037, Frames=5
+english_fake_Fake_1798: Actual=1, Predicted=0, Fake probability=0.2873, Frames=5
+english_fake_Fake_1873: Actual=1, Predicted=1, Fake probability=0.6144, Frames=5
+english_fake_Fake_2020: Actual=1, Predicted=1, Fake probability=0.4246, Frames=5
+english_fake_Fake_3159: Actual=1, Predicted=1, Fake probability=0.5563, Frames=5
+english_real_Real_1328: Actual=0, Predicted=1, Fake probability=0.4637, Frames=5
+english_real_Real_2618: Actual=0, Predicted=1, Fake probability=0.5070, Frames=5
+english_real_Real_2803: Actual=0, Predicted=0, Fake probability=0.3013, Frames=5
+english_real_Real_3008: Actual=0, Predicted=0, Fake probability=0.2243, Frames=5
+english_real_Real_3408: Actual=0, Predicted=1, Fake probability=0.4816, Frames=5
+german_fake_Fake_1462: Actual=1, Predicted=0, Fake probability=0.1866, Frames=5
+german_fake_Fake_2632: Actual=1, Predicted=1, Fake probability=0.8780, Frames=5
+german_fake_Fake_2953: Actual=1, Predicted=1, Fake probability=0.9489, Frames=5
+german_fake_Fake_428: Actual=1, Predicted=1, Fake probability=0.8807, Frames=5
+german_real_Real_2414: Actual=0, Predicted=0, Fake probability=0.3751, Frames=5
+german_real_Real_680: Actual=0, Predicted=0, Fake probability=0.3691, Frames=5
+german_real_Real_972: Actual=0, Predicted=1, Fake probability=0.4482, Frames=5
+hindi_fake_Fake_1487: Actual=1, Predicted=1, Fake probability=0.8763, Frames=5
+hindi_fake_Fake_296: Actual=1, Predicted=1, Fake probability=0.6618, Frames=5
+hindi_fake_Fake_33: Actual=1, Predicted=1, Fake probability=0.4773, Frames=5
+hindi_real_Real_1799: Actual=0, Predicted=1, Fake probability=0.6469, Frames=5
+hindi_real_Real_499: Actual=0, Predicted=1, Fake probability=0.7407, Frames=5
+hindi_real_Real_604: Actual=0, Predicted=1, Fake probability=0.6907, Frames=5
+
+EVALUATION LIMITATIONS
+---------------------------------------------
+The test set contains a limited number of videos.
+Results measure performance on this dataset only.
+The model is an experimental visual classifier, not a definitive deepfake detector.

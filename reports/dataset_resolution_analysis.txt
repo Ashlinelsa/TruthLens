@@ -1,0 +1,39 @@
+TRUTHLENS AI - DATASET RESOLUTION ANALYSIS
+============================================================
+
+Total readable videos: 400
+Real videos: 200
+Fake videos: 200
+
+REAL VIDEO STATISTICS
+----------------------------------------
+Video count: 200
+Average width: 1504.04
+Average height: 1120.20
+Median width: 1920
+Median height: 1080
+Average pixel resolution: 1769168
+Width range: 234 - 2686
+Height range: 360 - 2160
+
+FAKE VIDEO STATISTICS
+----------------------------------------
+Video count: 200
+Average width: 1149.65
+Average height: 887.66
+Median width: 972
+Median height: 1080
+Average pixel resolution: 1159011
+Width range: 270 - 3064
+Height range: 360 - 2160
+
+REAL VS FAKE COMPARISON
+----------------------------------------
+Average width difference (Fake - Real): -354.39
+Average height difference (Fake - Real): -232.54
+
+INTERPRETATION
+----------------------------------------
+Large differences may indicate dataset resolution bias.
+Resolution differences alone do not prove manipulation.
+Further analysis is required before drawing conclusions.

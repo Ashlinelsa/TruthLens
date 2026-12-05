@@ -1,0 +1,41 @@
+TRUTHLENS AI - VALIDATION FUSION CALIBRATION
+============================================================
+
+Validation videos: 30
+Real videos: 15
+Fake videos: 15
+
+INDIVIDUAL MODEL RESULTS
+VISUAL: Accuracy=0.6333, Precision=0.6250, Recall=0.6667, F1=0.6452
+AUDIO: Accuracy=0.6333, Precision=0.5769, Recall=1.0000, F1=0.7317
+TEXT: Accuracy=0.5000, Precision=0.5000, Recall=0.5333, F1=0.5161
+
+FUSION CONFIGURATIONS
+equal_weights: Visual=0.3333, Audio=0.3333, Text=0.3333
+visual_text_emphasis: Visual=0.4500, Audio=0.1000, Text=0.4500
+balanced_multimodal: Visual=0.4000, Audio=0.2000, Text=0.4000
+
+THRESHOLDS TESTED
+[0.45, 0.5, 0.55]
+
+FUSION RESULTS
+equal_weights | Threshold=0.45 | Accuracy=0.6333 | Precision=0.6111 | Recall=0.7333 | F1=0.6667 | CM=[[8, 7], [4, 11]]
+equal_weights | Threshold=0.50 | Accuracy=0.6333 | Precision=0.6429 | Recall=0.6000 | F1=0.6207 | CM=[[10, 5], [6, 9]]
+equal_weights | Threshold=0.55 | Accuracy=0.6667 | Precision=0.7273 | Recall=0.5333 | F1=0.6154 | CM=[[12, 3], [7, 8]]
+visual_text_emphasis | Threshold=0.45 | Accuracy=0.6333 | Precision=0.6111 | Recall=0.7333 | F1=0.6667 | CM=[[8, 7], [4, 11]]
+visual_text_emphasis | Threshold=0.50 | Accuracy=0.6333 | Precision=0.6429 | Recall=0.6000 | F1=0.6207 | CM=[[10, 5], [6, 9]]
+visual_text_emphasis | Threshold=0.55 | Accuracy=0.6000 | Precision=0.6154 | Recall=0.5333 | F1=0.5714 | CM=[[10, 5], [7, 8]]
+balanced_multimodal | Threshold=0.45 | Accuracy=0.6333 | Precision=0.6111 | Recall=0.7333 | F1=0.6667 | CM=[[8, 7], [4, 11]]
+balanced_multimodal | Threshold=0.50 | Accuracy=0.6333 | Precision=0.6429 | Recall=0.6000 | F1=0.6207 | CM=[[10, 5], [6, 9]]
+balanced_multimodal | Threshold=0.55 | Accuracy=0.6000 | Precision=0.6154 | Recall=0.5333 | F1=0.5714 | CM=[[10, 5], [7, 8]]
+
+METHODOLOGY NOTES
+1. Validation data only was used.
+2. Visual predictions were derived from fake probability
+   using a 0.50 threshold because its CSV lacks predicted_label.
+3. Fusion weights are predefined, not learned.
+4. The validation set contains only 30 videos.
+5. These comparisons may overfit the small validation set.
+6. Final test data must not be used to select weights.
+
+CSV results: C:\TruthLens_AI\reports\fusion_validation_calibration.csv

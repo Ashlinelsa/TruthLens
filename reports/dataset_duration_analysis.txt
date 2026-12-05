@@ -1,0 +1,34 @@
+TRUTHLENS AI - VIDEO DURATION ANALYSIS
+============================================================
+
+Total readable videos: 400
+Real videos: 200
+Fake videos: 200
+
+REAL VIDEO STATISTICS
+----------------------------------------
+Video count: 200
+Average duration: 13.56 seconds
+Median duration: 10.00 seconds
+Minimum duration: 6.00 seconds
+Maximum duration: 69.00 seconds
+Duration standard deviation: 10.29 seconds
+
+FAKE VIDEO STATISTICS
+----------------------------------------
+Video count: 200
+Average duration: 21.66 seconds
+Median duration: 12.00 seconds
+Minimum duration: 3.40 seconds
+Maximum duration: 90.00 seconds
+Duration standard deviation: 19.85 seconds
+
+REAL VS FAKE COMPARISON
+----------------------------------------
+Average duration difference (Fake - Real): 8.10 seconds
+
+INTERPRETATION
+----------------------------------------
+A large duration difference may indicate dataset bias.
+Duration differences alone do not prove manipulation.
+Further investigation is required.

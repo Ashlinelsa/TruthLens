@@ -1,0 +1,48 @@
+TRUTHLENS AI - INDEPENDENT RESOLUTION BIAS TEST
+=================================================================
+
+Model: StandardScaler + Logistic Regression
+Features: Width, height, pixel resolution
+Training: 140 training videos
+Testing: 30 reserved test videos
+
+TEST RESULTS
+-----------------------------------------------------------------
+Accuracy : 0.6333
+Precision: 0.7500
+Recall   : 0.4000
+F1-score : 0.5217
+
+CONFUSION MATRIX
+-----------------------------------------------------------------
+Rows = Actual (Real, Fake)
+Columns = Predicted (Real, Fake)
+[[13  2]
+ [ 9  6]]
+
+CLASSIFICATION REPORT
+-----------------------------------------------------------------
+              precision    recall  f1-score   support
+
+        Real       0.59      0.87      0.70        15
+        Fake       0.75      0.40      0.52        15
+
+    accuracy                           0.63        30
+   macro avg       0.67      0.63      0.61        30
+weighted avg       0.67      0.63      0.61        30
+
+INTERPRETATION
+-----------------------------------------------------------------
+This experiment evaluates resolution-only prediction
+on the reserved test videos.
+
+Strong test performance suggests resolution is
+associated with labels beyond the training subset.
+
+Weak test performance suggests the training
+resolution pattern may not generalize reliably.
+
+This experiment does not prove that ResNet18 uses
+resolution or that resolution causes its errors.
+
+Only 30 test videos are available, so results are uncertain.

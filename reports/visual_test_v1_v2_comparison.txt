@@ -1,0 +1,38 @@
+TRUTHLENS AI - V1 VS V2 VISUAL TEST COMPARISON
+=================================================================
+
+Evaluation: Reserved stratified test split
+Test videos: 30 (15 real, 15 fake)
+Thresholds selected using validation data only.
+
+VIDEO-LEVEL TEST RESULTS
+-----------------------------------------------------------------
+Metric              V1                V2                
+-----------------------------------------------------------------
+Threshold           0.30              0.40              
+Accuracy (%)        53.33             50.00             
+Precision           0.5333            0.5000            
+Recall              0.5333            0.6667            
+F1-score            0.5333            0.5714            
+
+COMPARISON AND INTERPRETATION
+-----------------------------------------------------------------
+V2 achieved a higher video-level F1-score.
+V1 achieved higher video-level accuracy.
+V2 detected a larger proportion of fake test videos.
+
+SCIENTIFIC LIMITATIONS
+-----------------------------------------------------------------
+1. The reserved test set contains only 30 videos.
+2. Results apply only to this dataset and experimental setup.
+3. Thresholds were selected using validation data, not test data.
+4. The models are experimental visual classifiers, not definitive
+   deepfake detectors.
+5. Differences between models should be interpreted cautiously.
+
+SOURCE REPORTS
+-----------------------------------------------------------------
+pretrained_visual_test_evaluation_stratified_threshold_030.txt
+pretrained_visual_test_evaluation_stratified_v2.txt
+
+Comparison report generated successfully.

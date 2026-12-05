@@ -1,0 +1,42 @@
+==================================================
+TRUTHLENS AI - ANALYSIS REPORT
+==================================================
+
+OVERALL ASSESSMENT
+Suspicious
+
+Combined fake indicator score: 0.7325
+
+MODALITY RESULTS
+
+VISUAL
+Prediction: Fake
+Confidence: 0.9
+
+AUDIO
+Prediction: Fake
+Confidence: 0.85
+
+TEXT
+Prediction: Real
+Confidence: 0.7
+
+CONSISTENCY ANALYSIS
+Disagreement detected: True
+- Audio and text assessments disagree.
+- Visual and text assessments disagree.
+
+EXPLANATIONS
+1. Visual analysis detected indicators associated with possible video manipulation.
+2. Audio analysis detected indicators associated with possible synthetic or manipulated audio.
+3. Text analysis did not classify the text as suspicious.
+4. The modality assessments disagree. This disagreement requires further investigation.
+5. Audio and text assessments disagree.
+6. Visual and text assessments disagree.
+7. Overall assessment: Suspicious
+8. This is an AI-generated assessment, not definitive proof of authenticity or misinformation.
+
+==================================================
+This report contains experimental AI assessments.
+It does not establish whether a video or claim is true.
+==================================================

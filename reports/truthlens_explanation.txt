@@ -1,0 +1,25 @@
+============================================================
+TRUTHLENS AI - ANALYSIS REPORT
+============================================================
+
+Generated: 2026-11-29 14:36:18.610749
+
+OVERALL ASSESSMENT
+----------------------------------------
+Assessment: Suspicious
+Fake score: 0.7325
+Real score: 0.2675
+
+CONSISTENCY ANALYSIS
+----------------------------------------
+Inconsistency detected: True
+- Visual and text assessments disagree.
+
+EXPLANATIONS
+----------------------------------------
+1. Visual analysis detected possible manipulation indicators.
+2. Audio analysis detected possible synthetic speech indicators.
+3. Visual and text assessments disagree.
+4. Further investigation is recommended.
+
+DISCLAIMER: This report contains AI-generated indicators and is not definitive proof of authenticity or misinformation.

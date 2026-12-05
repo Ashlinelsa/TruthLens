@@ -1,0 +1,43 @@
+TRUTHLENS AI - VISUAL DATASET BIAS EXPERIMENT
+=================================================================
+
+Dataset: Stratified training subset
+Total videos: 140
+Real videos: 70
+Fake videos: 70
+Frames sampled per video: up to 3
+
+MODEL
+-----------------------------------------------------------------
+StandardScaler + Logistic Regression
+Input: Basic image brightness, contrast, sharpness and color
+Evaluation: 5-fold stratified cross-validation
+
+CROSS-VALIDATION RESULTS
+-----------------------------------------------------------------
+Accuracy:
+  Mean: 0.5643
+  Standard deviation: 0.0416
+Precision:
+  Mean: 0.5681
+  Standard deviation: 0.0447
+Recall:
+  Mean: 0.5286
+  Standard deviation: 0.0571
+F1:
+  Mean: 0.5473
+  Standard deviation: 0.0507
+
+INTERPRETATION
+-----------------------------------------------------------------
+This experiment tests whether simple image statistics
+contain information associated with the Real/Fake labels.
+
+A high score may indicate dataset-level visual shortcuts.
+It does not prove that the deepfake classifier uses them.
+
+A low score does not prove that the dataset is unbiased.
+This experiment does not directly test facial manipulation.
+
+Cross-validation is performed at video level.
+No test-set videos are used in this experiment.

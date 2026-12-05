@@ -1,0 +1,71 @@
+TRUTHLENS AI - V2 MATCHED TEST EVALUATION
+=================================================================
+
+Model: pretrained_visual_model_stratified_v2.pth
+Evaluation source: Existing V2 individual video predictions
+Matching method: Hungarian algorithm
+Matching criterion: Maximum 10% pixel-resolution difference
+Decision threshold: 0.40
+Threshold selected using validation data only.
+
+Matched pairs: 7
+Real videos: 7
+Fake videos: 7
+Total evaluated videos: 14
+
+VIDEO-LEVEL RESULTS
+-----------------------------------------------------------------
+Accuracy: 50.00%
+Precision: 0.5000
+Recall: 0.7143
+F1-score: 0.5882
+
+Confusion Matrix:
+[[2 5]
+ [2 5]]
+
+CLASSIFICATION REPORT
+-----------------------------------------------------------------
+              precision    recall  f1-score   support
+
+        Real       0.50      0.29      0.36         7
+        Fake       0.50      0.71      0.59         7
+
+    accuracy                           0.50        14
+   macro avg       0.50      0.50      0.48        14
+weighted avg       0.50      0.50      0.48        14
+
+CLASS-WISE RESULTS
+-----------------------------------------------------------------
+Real correctly classified: 2/7
+Real incorrectly classified: 5/7
+Fake correctly classified: 5/7
+Fake incorrectly classified: 2/7
+
+INDIVIDUAL VIDEO RESULTS
+-----------------------------------------------------------------
+arabic_real_Real_1215: Actual=Real, Predicted=Fake, Fake probability=0.5490
+german_fake_Fake_1462: Actual=Fake, Predicted=Real, Fake probability=0.1866
+arabic_real_Real_144: Actual=Real, Predicted=Real, Fake probability=0.3252
+hindi_fake_Fake_296: Actual=Fake, Predicted=Fake, Fake probability=0.6618
+arabic_real_Real_2117: Actual=Real, Predicted=Fake, Fake probability=0.7161
+hindi_fake_Fake_33: Actual=Fake, Predicted=Fake, Fake probability=0.4773
+english_real_Real_1328: Actual=Real, Predicted=Fake, Fake probability=0.4637
+english_fake_Fake_1798: Actual=Fake, Predicted=Real, Fake probability=0.2873
+english_real_Real_2618: Actual=Real, Predicted=Fake, Fake probability=0.5070
+english_fake_Fake_1873: Actual=Fake, Predicted=Fake, Fake probability=0.6144
+english_real_Real_2803: Actual=Real, Predicted=Real, Fake probability=0.3013
+english_fake_Fake_2020: Actual=Fake, Predicted=Fake, Fake probability=0.4246
+english_real_Real_3408: Actual=Real, Predicted=Fake, Fake probability=0.4816
+english_fake_Fake_3159: Actual=Fake, Predicted=Fake, Fake probability=0.5563
+
+LIMITATIONS
+-----------------------------------------------------------------
+This is a small diagnostic subset of the reserved test set.
+Matching controls only original pixel resolution.
+Other possible confounding factors remain uncontrolled.
+Results are not a replacement for the full test evaluation.
+No model retraining or threshold tuning was performed.
+
+The results do not establish whether the model relies
+on resolution or any other individual dataset feature.

@@ -1,0 +1,37 @@
+TRUTHLENS AI - DURATION DISTRIBUTION ANALYSIS
+============================================================
+
+Real videos analyzed: 200
+Fake videos analyzed: 200
+
+Duration Range             Real       Fake
+------------------------------------------
+Under 5 sec                   0          3
+5-10 sec                     99         76
+10-15 sec                    44         34
+15-20 sec                    24         21
+20-30 sec                    18         13
+30-45 sec                    11         23
+45-60 sec                     2         12
+60-90 sec                     2         17
+90 sec and above              0          1
+
+PERCENTAGE DISTRIBUTION
+------------------------------------------
+Duration Range           Real %     Fake %
+Under 5 sec               0.00%      1.50%
+5-10 sec                 49.50%     38.00%
+10-15 sec                22.00%     17.00%
+15-20 sec                12.00%     10.50%
+20-30 sec                 9.00%      6.50%
+30-45 sec                 5.50%     11.50%
+45-60 sec                 1.00%      6.00%
+60-90 sec                 1.00%      8.50%
+90 sec and above          0.00%      0.50%
+
+INTERPRETATION
+------------------------------------------
+Compare the Real and Fake percentages across duration ranges.
+Large differences may indicate duration-related dataset bias.
+Distribution differences do not prove the model uses duration.
+Further controlled experiments are required.
