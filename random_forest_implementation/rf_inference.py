@@ -168,7 +168,7 @@ def extract_visual_features(video_path, extractor):
         for i in range(feature_values.shape[1])
     ]
 
-   
+
     return pd.DataFrame(feature_values, columns=columns)
 
 

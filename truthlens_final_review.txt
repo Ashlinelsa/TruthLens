@@ -1,0 +1,1526 @@
+
+
+========== FILE: preprocessing\frame_extractor.py ==========
+
+
+import cv2
+from pathlib import Path
+
+# ==========================================
+# CONFIGURATION
+# ==========================================
+
+DATASET_DIR = Path("datasets/deepfake-video-9.6k")
+
+REAL_DIR = DATASET_DIR / "Real"
+FAKE_DIR = DATASET_DIR / "Fake"
+
+OUTPUT_REAL = DATASET_DIR / "extracted_frames" / "real"
+OUTPUT_FAKE = DATASET_DIR / "extracted_frames" / "fake"
+
+FRAME_INTERVAL = 1
+IMAGE_SIZE = (224, 224)
+
+# Keep upload sampling aligned with the five frames used per training video.
+UPLOAD_MAX_FRAMES = 5
+
+VIDEO_EXTENSIONS = {".mp4", ".avi", ".mov", ".mkv"}
+
+
+class FrameExtractionError(RuntimeError):
+    """Raised when an uploaded video's frames cannot be extracted reliably."""
+
+
+# ==========================================
+# DATASET FRAME EXTRACTION
+# ==========================================
+
+def extract_frames(video_path, output_folder):
+
+    video_path = Path(video_path)
+    output_folder = Path(output_folder)
+
+    cap = cv2.VideoCapture(str(video_path))
+
+    if not cap.isOpened():
+        print(f"[ERROR] Cannot open video: {video_path.name}")
+        return 0
+
+    fps = cap.get(cv2.CAP_PROP_FPS)
+
+    if fps <= 0:
+        print(f"[ERROR] Invalid FPS: {video_path.name}")
+        cap.release()
+        return 0
+
+    frame_interval = max(1, round(fps * FRAME_INTERVAL))
+
+    output_folder.mkdir(parents=True, exist_ok=True)
+
+    frame_count = 0
+    saved_count = 0
+
+    video_name = video_path.stem
+
+    while True:
+
+        success, frame = cap.read()
+
+        if not success:
+            break
+
+        if frame_count % frame_interval == 0:
+
+            resized_frame = cv2.resize(
+                frame,
+                IMAGE_SIZE
+            )
+
+            frame_filename = (
+                f"{video_name}_frame_{saved_count:04d}.jpg"
+            )
+
+            output_path = output_folder / frame_filename
+
+            if cv2.imwrite(str(output_path), resized_frame):
+                saved_count += 1
+
+        frame_count += 1
+
+    cap.release()
+
+    return saved_count
+
+
+# ==========================================
+# UPLOADED VIDEO FRAME EXTRACTION
+# ==========================================
+
+def extract_upload_frames(
+    video_path,
+    output_folder,
+    max_frames=UPLOAD_MAX_FRAMES
+):
+    """
+    Extract evenly spaced frames from an uploaded video.
+
+    Returns:
+        List of successfully saved frame paths.
+    """
+
+    video_path = Path(video_path)
+    output_folder = Path(output_folder)
+
+    if max_frames < 1:
+        raise ValueError("max_frames must be at least 1.")
+
+    if not video_path.exists():
+        raise FileNotFoundError(
+            f"Video not found: {video_path}"
+        )
+
+    total_frames = _count_decoded_frames(video_path)
+
+    frames_to_extract = min(
+        total_frames,
+        max_frames
+    )
+
+    if frames_to_extract == 1:
+        frame_indices = [0]
+    else:
+        frame_indices = [
+            round(
+                index * (total_frames - 1)
+                / (frames_to_extract - 1)
+            )
+            for index in range(frames_to_extract)
+        ]
+
+    output_folder.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    selected_indices = set(frame_indices)
+    selected_frames = {}
+    cap = _open_video_capture(video_path)
+    decoded_count = 0
+
+    try:
+        while True:
+            success, frame = cap.read()
+
+            if not success:
+                break
+
+            if decoded_count >= total_frames:
+                raise FrameExtractionError(
+                    "The video yielded more frames on the extraction pass "
+                    "than on the counting pass."
+                )
+
+            if frame is None or frame.size == 0:
+                raise FrameExtractionError(
+                    f"Decoder returned an empty frame at ordinal "
+                    f"{decoded_count}."
+                )
+
+            if decoded_count in selected_indices:
+                selected_frames[decoded_count] = frame
+
+            decoded_count += 1
+    except cv2.error as error:
+        raise FrameExtractionError(
+            f"Could not decode video frames: {video_path.name}"
+        ) from error
+    finally:
+        cap.release()
+
+    if decoded_count != total_frames:
+        raise FrameExtractionError(
+            f"Video decoding changed between passes: counted "
+            f"{total_frames} frames but decoded {decoded_count}."
+        )
+
+    if len(selected_frames) != len(frame_indices):
+        raise FrameExtractionError(
+            "The decoder did not return every selected frame."
+        )
+
+    saved_paths = []
+
+    for index, frame_number in enumerate(frame_indices, start=1):
+        try:
+            resized_frame = cv2.resize(
+                selected_frames[frame_number],
+                IMAGE_SIZE
+            )
+        except cv2.error as error:
+            raise FrameExtractionError(
+                f"Could not resize decoded frame {frame_number}."
+            ) from error
+
+        frame_path = (
+            output_folder
+            / f"upload_frame_{index:02d}.jpg"
+        )
+
+        try:
+            saved = cv2.imwrite(str(frame_path), resized_frame)
+        except cv2.error as error:
+            raise FrameExtractionError(
+                f"Could not save extracted frame: {frame_path.name}"
+            ) from error
+
+        if not saved:
+            raise FrameExtractionError(
+                f"Could not save extracted frame: {frame_path.name}"
+            )
+
+        saved_paths.append(frame_path)
+
+    return saved_paths
+
+
+def _open_video_capture(video_path):
+    try:
+        cap = cv2.VideoCapture(str(video_path))
+    except cv2.error as error:
+        raise FrameExtractionError(
+            f"Could not open video: {video_path.name}"
+        ) from error
+
+    if not cap.isOpened():
+        cap.release()
+        raise FrameExtractionError(
+            f"Could not open video: {video_path.name}"
+        )
+
+    return cap
+
+
+def _count_decoded_frames(video_path):
+    cap = _open_video_capture(video_path)
+    total_frames = 0
+
+    try:
+        while True:
+            success, frame = cap.read()
+
+            if not success:
+                break
+
+            if frame is None or frame.size == 0:
+                raise FrameExtractionError(
+                    f"Decoder returned an empty frame at ordinal "
+                    f"{total_frames}."
+                )
+
+            total_frames += 1
+    except cv2.error as error:
+        raise FrameExtractionError(
+            f"Could not count decoded frames: {video_path.name}"
+        ) from error
+    finally:
+        cap.release()
+
+    if total_frames == 0:
+        raise FrameExtractionError(
+            f"No decodable frames were found in {video_path.name}."
+        )
+
+    return total_frames
+
+
+# ==========================================
+# PROCESS DATASET CATEGORY
+# ==========================================
+
+def process_category(input_folder, output_folder):
+
+    if not input_folder.exists():
+        print(
+            f"[WARNING] Folder not found: {input_folder}"
+        )
+        return
+
+    videos = [
+        file for file in input_folder.rglob("*")
+        if file.is_file()
+        and file.suffix.lower() in VIDEO_EXTENSIONS
+    ]
+
+    if not videos:
+        print(
+            f"[INFO] No videos found in {input_folder}"
+        )
+        return
+
+    total_frames = 0
+
+    print(f"\nProcessing: {input_folder.name}")
+    print(f"Videos found: {len(videos)}")
+
+    for index, video in enumerate(videos, start=1):
+
+        output_folder_for_video = (
+            output_folder / video.stem
+        )
+
+        extracted = extract_frames(
+            video,
+            output_folder_for_video
+        )
+
+        total_frames += extracted
+
+        print(
+            f"[{index}/{len(videos)}] "
+            f"{video.name}: {extracted} frames"
+        )
+
+    print(
+        f"Total frames extracted: {total_frames}"
+    )
+
+
+# ==========================================
+# MAIN FUNCTION
+# ==========================================
+
+def main():
+
+    print("=" * 50)
+    print("       TruthLens AI - Frame Extraction")
+    print("=" * 50)
+
+    process_category(
+        REAL_DIR,
+        OUTPUT_REAL
+    )
+
+    process_category(
+        FAKE_DIR,
+        OUTPUT_FAKE
+    )
+
+    print(
+        "\nFrame extraction process completed."
+    )
+
+
+if __name__ == "__main__":
+    main()
+
+
+
+========== FILE: audio_model\audio_feature_extractor.py ==========
+
+
+from pathlib import Path
+
+import librosa
+import numpy as np
+
+
+def extract_audio_features(audio_path):
+    """Extract basic numerical audio features."""
+
+    audio_path = Path(audio_path)
+
+    if not audio_path.exists():
+        raise FileNotFoundError(
+            f"Audio file not found: {audio_path}"
+        )
+
+    try:
+        waveform, sample_rate = librosa.load(
+            audio_path,
+            sr=16000,
+            mono=True
+        )
+
+        if len(waveform) == 0:
+            raise ValueError("Audio file contains no audio samples.")
+
+        duration = librosa.get_duration(
+            y=waveform,
+            sr=sample_rate
+        )
+
+        rms = librosa.feature.rms(y=waveform)
+
+        zero_crossing = librosa.feature.zero_crossing_rate(
+            waveform
+        )
+
+        spectral_centroid = librosa.feature.spectral_centroid(
+            y=waveform,
+            sr=sample_rate
+        )
+
+        mfcc = librosa.feature.mfcc(
+            y=waveform,
+            sr=sample_rate,
+            n_mfcc=13
+        )
+
+        features = {
+            "duration": float(duration),
+            "sample_rate": int(sample_rate),
+            "rms_energy": float(np.mean(rms)),
+            "zero_crossing_rate": float(np.mean(zero_crossing)),
+            "spectral_centroid": float(np.mean(spectral_centroid)),
+            "mfcc": np.mean(mfcc, axis=1).tolist()
+        }
+
+        return features
+
+    except Exception as error:
+        print(
+            f"[ERROR] Could not process {audio_path.name}: {error}"
+        )
+        return None
+
+
+def extract_mel_spectrogram(audio_path):
+    """Extract a normalized 128 x 128 Mel spectrogram."""
+
+    audio_path = Path(audio_path)
+
+    if not audio_path.exists():
+        raise FileNotFoundError(
+            f"Audio file not found: {audio_path}"
+        )
+
+    try:
+        waveform, sample_rate = librosa.load(
+            audio_path,
+            sr=16000,
+            mono=True
+        )
+
+        if len(waveform) == 0:
+            raise ValueError("Audio file contains no audio samples.")
+
+        mel = librosa.feature.melspectrogram(
+            y=waveform,
+            sr=sample_rate,
+            n_mels=128,
+            n_fft=1024,
+            hop_length=256
+        )
+
+        mel_db = librosa.power_to_db(
+            mel,
+            ref=np.max
+        )
+
+        # Make every spectrogram exactly 128 frames wide.
+        mel_db = librosa.util.fix_length(
+            mel_db,
+            size=128,
+            axis=1
+        )
+
+        # Normalize the spectrogram.
+        mel_db = (
+            mel_db - mel_db.mean()
+        ) / (
+            mel_db.std() + 1e-8
+        )
+
+        return mel_db.astype(np.float32)
+
+    except Exception as error:
+        print(
+            f"[ERROR] Mel spectrogram extraction failed: {error}"
+        )
+        return None
+
+
+if __name__ == "__main__":
+
+    print("=" * 50)
+    print("TruthLens AI - Audio Feature Extraction")
+    print("=" * 50)
+
+    print("\nLibrosa version:", librosa.__version__)
+
+    print("\nAudio feature extraction:")
+    print("- Duration")
+    print("- RMS energy")
+    print("- Zero-crossing rate")
+    print("- Spectral centroid")
+    print("- 13 MFCC features")
+
+    print("\nMel spectrogram configuration:")
+    print("- Mel bands: 128")
+    print("- Target frames: 128")
+    print("- Expected shape: (128, 128)")
+
+    print("\nAudio feature extractor initialized successfully!")
+
+
+
+========== FILE: audio_model\audio_preprocessor.py ==========
+
+
+import sys
+import subprocess
+from pathlib import Path
+
+import librosa
+import numpy as np
+import torch
+
+
+# Project configuration
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+
+DATASET_DIR = PROJECT_DIR / "datasets" / "deepfake-video-9.6k"
+
+REAL_DIR = DATASET_DIR / "Real"
+FAKE_DIR = DATASET_DIR / "Fake"
+
+OUTPUT_REAL = DATASET_DIR / "processed" / "real"
+OUTPUT_FAKE = DATASET_DIR / "processed" / "fake"
+
+SAMPLE_RATE = 16000
+N_MELS = 128
+MAX_DURATION = 5
+
+FFMPEG_PATH = (
+    Path(sys.prefix)
+    / "Lib"
+    / "site-packages"
+    / "imageio_ffmpeg"
+    / "binaries"
+    / "ffmpeg-win-x86_64-v9.0.2.exe"
+)
+
+
+def extract_audio(video_path, output_path):
+
+    command = [
+        str(FFMPEG_PATH),
+        "-y",
+        "-i", str(video_path),
+        "-vn",
+        "-ac", "1",
+        "-ar", str(SAMPLE_RATE),
+        "-t", str(MAX_DURATION),
+        "-acodec", "pcm_s16le",
+        str(output_path)
+    ]
+
+    try:
+        result = subprocess.run(
+            command,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            timeout=60
+        )
+
+        return result.returncode == 0 and output_path.exists()
+
+    except (subprocess.TimeoutExpired, OSError):
+        return False
+
+
+def create_mel_spectrogram(audio_path):
+
+    try:
+        audio, sr = librosa.load(
+            audio_path,
+            sr=SAMPLE_RATE,
+            mono=True,
+            duration=MAX_DURATION
+        )
+
+        if len(audio) == 0:
+            return None
+
+        mel = librosa.feature.melspectrogram(
+            y=audio,
+            sr=sr,
+            n_mels=N_MELS,
+            n_fft=1024,
+            hop_length=256
+        )
+
+        mel_db = librosa.power_to_db(
+            mel,
+            ref=np.max
+        )
+
+        mel_db = np.clip(mel_db, -80, 0)
+        mel_db = (mel_db + 80) / 80
+
+        # Resize to fixed 128 x 128 dimensions
+        mel_tensor = torch.tensor(
+            mel_db,
+            dtype=torch.float32
+        ).unsqueeze(0).unsqueeze(0)
+
+        mel_tensor = torch.nn.functional.interpolate(
+            mel_tensor,
+            size=(128, 128),
+            mode="bilinear",
+            align_corners=False
+        )
+
+        return mel_tensor.squeeze(0)
+
+    except Exception as error:
+        print("[WARNING] Audio processing failed:", error)
+        return None
+
+
+def process_category(input_dir, output_dir):
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    videos = list(input_dir.glob("*.mp4"))
+
+    if not videos:
+        print("[INFO] No videos found in", input_dir)
+        return
+
+    print("\nProcessing:", input_dir.name)
+
+    successful = 0
+    failed = 0
+
+    for index, video_path in enumerate(videos, start=1):
+
+        audio_path = output_dir / f"{video_path.stem}.wav"
+        feature_path = output_dir / f"{video_path.stem}.pt"
+
+        if feature_path.exists():
+            successful += 1
+            continue
+
+        if not extract_audio(video_path, audio_path):
+            failed += 1
+            continue
+
+        features = create_mel_spectrogram(audio_path)
+
+        if features is not None:
+            torch.save(features, feature_path)
+            successful += 1
+        else:
+            failed += 1
+
+        audio_path.unlink(missing_ok=True)
+
+        if index % 50 == 0:
+            print(
+                f"Processed {index}/{len(videos)} videos"
+            )
+
+    print("Successful:", successful)
+    print("Failed:", failed)
+
+
+if __name__ == "__main__":
+
+    print("=" * 50)
+    print("TruthLens AI - Audio Preprocessing")
+    print("=" * 50)
+
+    if not FFMPEG_PATH.exists():
+        print("[ERROR] FFmpeg executable not found:")
+        print(FFMPEG_PATH)
+
+    else:
+        process_category(REAL_DIR, OUTPUT_REAL)
+        process_category(FAKE_DIR, OUTPUT_FAKE)
+
+    print("\nAudio preprocessing completed.")
+
+
+
+========== FILE: text_model\text_classifier.py ==========
+
+
+import re
+import sys
+from pathlib import Path
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+
+
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+
+
+class TruthLensTextClassifier:
+
+    def __init__(self):
+
+        self.model = Pipeline([
+            (
+                "tfidf",
+                TfidfVectorizer(
+                    max_features=5000,
+                    ngram_range=(1, 2),
+                    stop_words="english"
+                )
+            ),
+            (
+                "classifier",
+                LogisticRegression(
+                    max_iter=1000,
+                    class_weight="balanced"
+                )
+            )
+        ])
+
+        self.is_trained = False
+
+    def train(self, texts, labels):
+
+        if len(texts) != len(labels):
+            raise ValueError("Texts and labels must have equal lengths.")
+
+        if len(set(labels)) < 2:
+            raise ValueError("Training requires at least two classes.")
+
+        self.model.fit(texts, labels)
+
+        self.is_trained = True
+
+    def predict(self, text):
+
+        if not self.is_trained:
+            raise RuntimeError("Train the model before making predictions.")
+
+        prediction = self.model.predict([text])[0]
+
+        probabilities = self.model.predict_proba([text])[0]
+
+        return {
+            "prediction": int(prediction),
+            "class_name": (
+                "Potentially Misleading"
+                if prediction == 1
+                else "No Misleading Pattern Detected"
+            ),
+            "confidence": float(max(probabilities))
+        }
+
+
+if __name__ == "__main__":
+
+    print("=" * 50)
+    print("TruthLens AI - Text Classifier")
+    print("=" * 50)
+
+    # Temporary demonstration data ONLY.
+    # These examples are not a real training dataset.
+
+    sample_texts = [
+        "The government released its annual economic report.",
+        "The official weather department issued a rain warning.",
+        "Scientists published a new research paper.",
+        "BREAKING! Share this immediately before it gets deleted!",
+        "A shocking secret that nobody wants you to know!",
+        "Click now to discover the unbelievable hidden truth!"
+    ]
+
+    sample_labels = [
+        0, 0, 0,
+        1, 1, 1
+    ]
+
+    classifier = TruthLensTextClassifier()
+
+    classifier.train(sample_texts, sample_labels)
+
+    test_text = "BREAKING! Share this shocking news immediately!"
+
+    result = classifier.predict(test_text)
+
+    print("\nTest Text:")
+    print(test_text)
+
+    print("\nPrediction:")
+    print("Class:", result["class_name"])
+    print("Confidence:", round(result["confidence"], 4))
+
+    print("\nText classifier initialized successfully!")
+
+
+
+========== FILE: text_model\text_preprocessor.py ==========
+
+
+import re
+import unicodedata
+
+
+def clean_text(text):
+
+    if not isinstance(text, str):
+        raise TypeError("Input must be a string.")
+
+    # Normalize Unicode characters
+    text = unicodedata.normalize("NFKC", text)
+
+    # Remove HTML tags
+    text = re.sub(r"<[^>]+>", " ", text)
+
+    # Remove excessive whitespace
+    text = re.sub(r"\s+", " ", text)
+
+    # Remove leading and trailing spaces
+    text = text.strip()
+
+    return text
+
+
+def split_sentences(text):
+
+    text = clean_text(text)
+
+    if not text:
+        return []
+
+    # Split text at sentence-ending punctuation
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+
+    return [
+        sentence.strip()
+        for sentence in sentences
+        if sentence.strip()
+    ]
+
+
+def preprocess_text(text):
+
+    cleaned_text = clean_text(text)
+
+    sentences = split_sentences(cleaned_text)
+
+    return {
+        "original_text": text,
+        "cleaned_text": cleaned_text,
+        "sentences": sentences,
+        "word_count": len(cleaned_text.split()),
+        "sentence_count": len(sentences)
+    }
+
+
+if __name__ == "__main__":
+
+    print("=" * 50)
+    print("TruthLens AI - Text Preprocessing")
+    print("=" * 50)
+
+    sample_text = """
+    Breaking News!!! <b>Important update</b>
+    This video claims that a major event happened yesterday.
+    Is this information accurate?
+    """
+
+    result = preprocess_text(sample_text)
+
+    print("\nCleaned Text:")
+    print(result["cleaned_text"])
+
+    print("\nExtracted Sentences:")
+
+    for index, sentence in enumerate(
+        result["sentences"], start=1
+    ):
+        print(f"{index}. {sentence}")
+
+    print("\nText Statistics")
+    print("Word count:", result["word_count"])
+    print("Sentence count:", result["sentence_count"])
+
+    print("\nText preprocessing module initialized successfully!")
+
+
+
+========== FILE: visual_model\v3_training.py ==========
+
+import csv
+import json
+import math
+import random
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+from PIL import Image
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score
+)
+from torch.utils.data import DataLoader, Dataset
+from torchvision import transforms
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from visual_model.model_utils import save_model
+from visual_model.visual_classifier import TruthLensVisualClassifier
+
+
+SPLIT_CSV = PROJECT_ROOT / "reports" / "dataset_split_stratified.csv"
+REPORT_DIR = PROJECT_ROOT / "reports"
+
+IMAGE_SIZE = (224, 224)
+FRAME_PREFIX = "dataset_frame_"
+FRAMES_PER_VIDEO = 5
+CLASS_NAMES = ["Real", "Fake"]
+CLASS_TO_INDEX = {"real": 0, "fake": 1}
+
+BATCH_SIZE = 8
+MAX_EPOCHS = 15
+PATIENCE = 4
+MIN_DELTA = 0.001
+RANDOM_SEED = 42
+HEAD_LEARNING_RATE = 0.001
+BACKBONE_LEARNING_RATE = 0.00001
+DECISION_THRESHOLD = 0.5
+DEVICE = torch.device("cpu")
+
+ARM_CONFIGS = {
+    "v3_a": {
+        "fine_tune_layer4": False,
+        "description": "Frozen ResNet18 backbone with augmented training data"
+    },
+    "v3_b": {
+        "fine_tune_layer4": True,
+        "description": (
+            "Partially fine-tuned ResNet18 layer4 and classification head "
+            "with augmented training data"
+        )
+    }
+}
+
+
+def set_random_seeds(seed=RANDOM_SEED):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+
+
+def build_transforms():
+    training_transform = transforms.Compose([
+        transforms.Resize(IMAGE_SIZE),
+        transforms.RandomHorizontalFlip(p=0.5),
+        transforms.ColorJitter(
+            brightness=0.1,
+            contrast=0.1
+        ),
+        transforms.ToTensor(),
+        transforms.Normalize(
+            mean=[0.485, 0.456, 0.406],
+            std=[0.229, 0.224, 0.225]
+        )
+    ])
+
+    evaluation_transform = transforms.Compose([
+        transforms.Resize(IMAGE_SIZE),
+        transforms.ToTensor(),
+        transforms.Normalize(
+            mean=[0.485, 0.456, 0.406],
+            std=[0.229, 0.224, 0.225]
+        )
+    ])
+
+    return training_transform, evaluation_transform
+
+
+def load_video_groups(csv_path=SPLIT_CSV):
+    groups = {
+        "train": [],
+        "validation": []
+    }
+
+    csv_path = Path(csv_path)
+
+    if not csv_path.exists():
+        raise FileNotFoundError(
+            f"Stratified split CSV not found: {csv_path}"
+        )
+
+    required_columns = {
+        "video_id",
+        "label",
+        "split",
+        "frame_folder"
+    }
+
+    with csv_path.open(
+        "r",
+        encoding="utf-8-sig",
+        newline=""
+    ) as file:
+        reader = csv.DictReader(file)
+
+        if not required_columns.issubset(reader.fieldnames or []):
+            raise ValueError("Split CSV is missing required columns.")
+
+        for row in reader:
+            split = row["split"].strip().lower()
+
+            if split == "test":
+                continue
+            if split in ("val", "valid"):
+                split = "validation"
+            if split not in groups:
+                raise ValueError(f"Unexpected non-test split: {split}")
+
+            label_value = row["label"].strip().lower()
+            if label_value not in CLASS_TO_INDEX and label_value not in (
+                "0",
+                "1"
+            ):
+                raise ValueError(f"Invalid class label: {label_value}")
+
+            if label_value in CLASS_TO_INDEX:
+                label = CLASS_TO_INDEX[label_value]
+            else:
+                label = int(label_value)
+
+            frame_folder = Path(row["frame_folder"])
+            if not frame_folder.is_absolute():
+                frame_folder = PROJECT_ROOT / frame_folder
+
+            groups[split].append({
+                "video_id": row["video_id"].strip(),
+                "label": label,
+                "frame_folder": frame_folder
+            })
+
+    if not groups["train"] or not groups["validation"]:
+        raise RuntimeError("Training or validation split is empty.")
+
+    train_ids = {item["video_id"] for item in groups["train"]}
+    validation_ids = {
+        item["video_id"] for item in groups["validation"]
+    }
+    if train_ids & validation_ids:
+        raise RuntimeError("Video IDs overlap between train and validation.")
+
+    train_folders = {
+        str(item["frame_folder"].resolve()).casefold()
+        for item in groups["train"]
+    }
+    validation_folders = {
+        str(item["frame_folder"].resolve()).casefold()
+        for item in groups["validation"]
+    }
+    if train_folders & validation_folders:
+        raise RuntimeError(
+            "Frame folders overlap between train and validation."
+        )
+
+    return groups
+
+
+class VisualVideoFrameDataset(Dataset):
+    def __init__(self, video_groups, image_transform):
+        self.samples = []
+
+        for video in video_groups:
+            folder = video["frame_folder"]
+            if not folder.is_dir():
+                raise FileNotFoundError(
+                    f"Frame folder not found for {video['video_id']}: "
+                    f"{folder}"
+                )
+
+            frame_paths = sorted(
+                path for path in folder.iterdir()
+                if (
+                    path.is_file()
+                    and path.name.startswith(FRAME_PREFIX)
+                    and path.suffix.lower() in (".jpg", ".jpeg", ".png")
+                )
+            )
+            if len(frame_paths) != FRAMES_PER_VIDEO:
+                raise ValueError(
+                    f"{video['video_id']} must have exactly "
+                    f"{FRAMES_PER_VIDEO} frames; found {len(frame_paths)}."
+                )
+
+            for frame_path in frame_paths:
+                self.samples.append((
+                    frame_path,
+                    video["label"],
+                    video["video_id"],
+                    image_transform
+                ))
+
+    def __len__(self):
+        return len(self.samples)
+
+    def __getitem__(self, index):
+        frame_path, label, video_id, image_transform = self.samples[index]
+
+        with Image.open(frame_path) as image:
+            image_tensor = image_transform(image.convert("RGB"))
+
+        return (
+            image_tensor,
+            torch.tensor(label, dtype=torch.long),
+            video_id
+        )
+
+
+def build_dataloaders(csv_path=SPLIT_CSV, seed=RANDOM_SEED):
+    groups = load_video_groups(csv_path)
+    training_transform, evaluation_transform = build_transforms()
+
+    training_dataset = VisualVideoFrameDataset(
+        groups["train"],
+        training_transform
+    )
+    validation_dataset = VisualVideoFrameDataset(
+        groups["validation"],
+        evaluation_transform
+    )
+
+    generator = torch.Generator()
+    generator.manual_seed(seed)
+
+    training_loader = DataLoader(
+        training_dataset,
+        batch_size=BATCH_SIZE,
+        shuffle=True,
+        num_workers=0,
+        generator=generator
+    )
+    validation_loader = DataLoader(
+        validation_dataset,
+        batch_size=BATCH_SIZE,
+        shuffle=False,
+        num_workers=0
+    )
+
+    return training_loader, validation_loader
+
+
+def build_model(arm, pretrained=True):
+    if arm not in ARM_CONFIGS:
+        raise ValueError(f"Unknown V3 experiment arm: {arm}")
+
+    model = TruthLensVisualClassifier(
+        num_classes=len(CLASS_NAMES),
+        pretrained=pretrained
+    )
+
+    for parameter in model.model.parameters():
+        parameter.requires_grad = False
+
+    for parameter in model.model.fc.parameters():
+        parameter.requires_grad = True
+
+    if ARM_CONFIGS[arm]["fine_tune_layer4"]:
+        for parameter in model.model.layer4.parameters():
+            parameter.requires_grad = True
+
+    return model
+
+
+def build_optimizer(model, arm):
+    if arm not in ARM_CONFIGS:
+        raise ValueError(f"Unknown V3 experiment arm: {arm}")
+
+    if ARM_CONFIGS[arm]["fine_tune_layer4"]:
+        parameter_groups = [
+            {
+                "params": model.model.layer4.parameters(),
+                "lr": BACKBONE_LEARNING_RATE
+            },
+            {
+                "params": model.model.fc.parameters(),
+                "lr": HEAD_LEARNING_RATE
+            }
+        ]
+    else:
+        parameter_groups = [{
+            "params": model.model.fc.parameters(),
+            "lr": HEAD_LEARNING_RATE
+        }]
+
+    return torch.optim.Adam(parameter_groups)
+
+
+def set_training_mode(model):
+    model.train()
+    for module in model.modules():
+        if isinstance(module, nn.modules.batchnorm._BatchNorm):
+            module.eval()
+
+
+def train_one_epoch(model, loader, optimizer, criterion):
+    set_training_mode(model)
+    total_loss = 0.0
+    correct = 0
+    total = 0
+
+    for images, labels, _video_ids in loader:
+        images = images.to(DEVICE)
+        labels = labels.to(DEVICE)
+
+        optimizer.zero_grad(set_to_none=True)
+        logits = model(images)
+        loss = criterion(logits, labels)
+        loss.backward()
+        optimizer.step()
+
+        batch_size = labels.size(0)
+        total_loss += loss.item() * batch_size
+        correct += (logits.argmax(dim=1) == labels).sum().item()
+        total += batch_size
+
+    if total == 0:
+        raise RuntimeError("Training dataset is empty.")
+
+    return {
+        "frame_loss": total_loss / total,
+        "frame_accuracy": correct / total
+    }
+
+
+def aggregate_video_predictions(frame_records):
+    grouped = defaultdict(lambda: {"label": None, "probabilities": []})
+
+    for video_id, label, fake_probability in frame_records:
+        label = int(label)
+        fake_probability = float(fake_probability)
+
+        if label not in (0, 1):
+            raise ValueError(f"Invalid label for {video_id}: {label}")
+        if not math.isfinite(fake_probability) or not (
+            0.0 <= fake_probability <= 1.0
+        ):
+            raise ValueError(
+                f"Invalid Fake probability for {video_id}: "
+                f"{fake_probability}"
+            )
+
+        video = grouped[video_id]
+        if video["label"] is not None and video["label"] != label:
+            raise ValueError(f"Inconsistent labels for {video_id}.")
+
+        video["label"] = label
+        video["probabilities"].append(fake_probability)
+
+    results = []
+    for video_id in sorted(grouped):
+        video = grouped[video_id]
+        probabilities = video["probabilities"]
+
+        if len(probabilities) != FRAMES_PER_VIDEO:
+            raise ValueError(
+                f"{video_id} must have exactly {FRAMES_PER_VIDEO} "
+                f"validation frames; found {len(probabilities)}."
+            )
+
+        fake_probability = sum(probabilities) / len(probabilities)
+        results.append({
+            "video_id": video_id,
+            "label": video["label"],
+            "fake_probability": fake_probability,
+            "prediction": int(
+                fake_probability >= DECISION_THRESHOLD
+            )
+        })
+
+    if not results:
+        raise RuntimeError("No validation video predictions were produced.")
+
+    return results
+
+
+def calculate_video_metrics(video_predictions):
+    actual = [item["label"] for item in video_predictions]
+    predicted = [item["prediction"] for item in video_predictions]
+    matrix = confusion_matrix(actual, predicted, labels=[0, 1])
+    real_count = sum(label == 0 for label in actual)
+    false_positives = int(matrix[0, 1])
+
+    if real_count == 0:
+        raise ValueError("Validation set must contain Real videos.")
+
+    probabilities = np.clip(
+        np.array([
+            item["fake_probability"] for item in video_predictions
+        ], dtype=np.float64),
+        1e-7,
+        1.0 - 1e-7
+    )
+    labels = np.array(actual, dtype=np.float64)
+    validation_loss = float(np.mean(
+        -(labels * np.log(probabilities)
+          + (1.0 - labels) * np.log(1.0 - probabilities))
+    ))
+
+    return {
+        "loss": validation_loss,
+        "decision_threshold": DECISION_THRESHOLD,
+        "video_count": len(actual),
+        "accuracy": float(accuracy_score(actual, predicted)),
+        "precision": float(
+            precision_score(actual, predicted, zero_division=0)
+        ),
+        "recall": float(
+            recall_score(actual, predicted, zero_division=0)
+        ),
+        "f1": float(f1_score(actual, predicted, zero_division=0)),
+        "confusion_matrix_real_fake": matrix.tolist(),
+        "real_video_count": real_count,
+        "false_positives_on_real": false_positives,
+        "false_positive_rate_on_real": false_positives / real_count
+    }
+
+
+def validate_model(model, loader):
+    model.eval()
+    frame_records = []
+
+    with torch.no_grad():
+        for images, labels, video_ids in loader:
+            logits = model(images.to(DEVICE))
+            fake_probabilities = torch.softmax(logits, dim=1)[:, 1]
+
+            for index, video_id in enumerate(video_ids):
+                frame_records.append((
+                    video_id,
+                    int(labels[index].item()),
+                    float(fake_probabilities[index].item())
+                ))
+
+    video_predictions = aggregate_video_predictions(frame_records)
+    metrics = calculate_video_metrics(video_predictions)
+    return metrics, video_predictions
+
+
+def arm_output_paths(arm):
+    if arm not in ARM_CONFIGS:
+        raise ValueError(f"Unknown V3 experiment arm: {arm}")
+
+    return {
+        "checkpoint": (
+            PROJECT_ROOT / "visual_model"
+            / f"pretrained_visual_model_stratified_{arm}.pth"
+        ),
+        "history": (
+            REPORT_DIR / f"pretrained_visual_training_history_{arm}.json"
+        ),
+        "validation_metrics": (
+            REPORT_DIR / f"pretrained_visual_validation_metrics_{arm}.json"
+        ),
+        "config": (
+            REPORT_DIR / f"pretrained_visual_training_config_{arm}.json"
+        )
+    }
+
+
+def build_experiment_config(arm, seed=RANDOM_SEED):
+    config = ARM_CONFIGS[arm]
+    return {
+        "experiment": arm,
+        "description": config["description"],
+        "split_csv": str(SPLIT_CSV),
+        "class_names": CLASS_NAMES,
+        "class_mapping": CLASS_TO_INDEX,
+        "frames_per_video": FRAMES_PER_VIDEO,
+        "image_size": list(IMAGE_SIZE),
+        "training_augmentation": {
+            "horizontal_flip_probability": 0.5,
+            "brightness_factor": [0.9, 1.1],
+            "contrast_factor": [0.9, 1.1]
+        },
+        "validation_preprocessing": "resize, tensor, ImageNet normalize",
+        "batch_size": BATCH_SIZE,
+        "max_epochs": MAX_EPOCHS,
+        "early_stopping_patience": PATIENCE,
+        "minimum_validation_loss_delta": MIN_DELTA,
+        "head_learning_rate": HEAD_LEARNING_RATE,
+        "backbone_learning_rate": (
+            BACKBONE_LEARNING_RATE
+            if config["fine_tune_layer4"]
+            else None
+        ),
+        "fine_tune_layer4": config["fine_tune_layer4"],
+        "optimizer": "Adam",
+        "decision_threshold_for_validation_metrics": DECISION_THRESHOLD,
+        "threshold_tuning": False,
+        "checkpoint_selection_metric": (
+            "binary cross entropy of per-video mean Fake probability"
+        ),
+        "seed": seed,
+        "device": str(DEVICE)
+    }
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as file:
+        json.dump(value, file, indent=2)
+
+
+def run_training(arm, seed=RANDOM_SEED):
+    if arm not in ARM_CONFIGS:
+        raise ValueError(f"Unknown V3 experiment arm: {arm}")
+
+    set_random_seeds(seed)
+    paths = arm_output_paths(arm)
+    config = build_experiment_config(arm, seed)
+    write_json(paths["config"], config)
+
+    training_loader, validation_loader = build_dataloaders(
+        SPLIT_CSV,
+        seed
+    )
+    model = build_model(arm).to(DEVICE)
+    optimizer = build_optimizer(model, arm)
+    criterion = nn.CrossEntropyLoss()
+
+    history = {
+        "config": config,
+        "epochs": [],
+        "best_epoch": None,
+        "best_validation_loss": None
+    }
+    best_validation_loss = float("inf")
+    epochs_without_improvement = 0
+
+    for epoch in range(1, MAX_EPOCHS + 1):
+        train_metrics = train_one_epoch(
+            model,
+            training_loader,
+            optimizer,
+            criterion
+        )
+        validation_metrics, _video_predictions = validate_model(
+            model,
+            validation_loader
+        )
+
+        history["epochs"].append({
+            "epoch": epoch,
+            "training_frame_loss": train_metrics["frame_loss"],
+            "training_frame_accuracy": train_metrics["frame_accuracy"],
+            "validation_video_metrics": validation_metrics
+        })
+
+        if validation_metrics["loss"] < best_validation_loss - MIN_DELTA:
+            best_validation_loss = validation_metrics["loss"]
+            epochs_without_improvement = 0
+            history["best_epoch"] = epoch
+            history["best_validation_loss"] = best_validation_loss
+
+            save_model(model, paths["checkpoint"])
+            write_json(paths["validation_metrics"], {
+                "experiment": arm,
+                "best_epoch": epoch,
+                "checkpoint": str(paths["checkpoint"]),
+                "metrics": validation_metrics
+            })
+        else:
+            epochs_without_improvement += 1
+
+        write_json(paths["history"], history)
+
+        print(
+            f"{arm} epoch {epoch}/{MAX_EPOCHS}: "
+            f"train frame loss={train_metrics['frame_loss']:.4f}, "
+            f"train frame accuracy={train_metrics['frame_accuracy']:.4f}, "
+            f"validation video loss={validation_metrics['loss']:.4f}, "
+            f"validation video accuracy={validation_metrics['accuracy']:.4f}, "
+            f"Real false positives="
+            f"{validation_metrics['false_positives_on_real']}/"
+            f"{validation_metrics['real_video_count']}"
+        )
+
+        if epochs_without_improvement >= PATIENCE:
+            break
+
+    return {
+        "arm": arm,
+        "best_epoch": history["best_epoch"],
+        "best_validation_loss": history["best_validation_loss"],
+        "paths": paths
+    }
+
+
+
+========== FILE: visual_model\train_visual_model_stratified_v3_b.py ==========
+
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from visual_model.v3_training import run_training
+
+
+if __name__ == "__main__":
+    run_training("v3_b")
+
