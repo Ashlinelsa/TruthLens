@@ -58,3 +58,9 @@ text_model/truthlens_cleaned_text.csv
 # Local dataset manifests containing machine-specific paths
 reports/audio_dataset_manifest.csv
 reports/v4_dataset_inventory.csv
+__pycache__/
+*.py[cod]
+*.wav
+random_forest_implementation/features/*.csv
+random_forest_implementation/features/*failures.txt
+.env

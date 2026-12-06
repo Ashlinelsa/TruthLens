@@ -1,0 +1,16 @@
+VISUAL RANDOM FOREST MODEL RESULTS
+
+Accuracy: 67.12%
+
+              precision    recall  f1-score   support
+
+        Real       0.64      0.79      0.71       400
+        Fake       0.72      0.56      0.63       400
+
+    accuracy                           0.67       800
+   macro avg       0.68      0.67      0.67       800
+weighted avg       0.68      0.67      0.67       800
+
+Confusion Matrix:
+[[315  85]
+ [178 222]]

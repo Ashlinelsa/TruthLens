@@ -32,11 +32,12 @@ from preprocessing.frame_extractor import (
     FrameExtractionError,
     extract_upload_frames
 )
-from visual_model.visual_inference import (
-    get_visual_checkpoint_name,
-    predict_visual
+
+from random_forest_implementation.rf_inference import (
+    predict_visual_rf,
+    predict_audio_rf
 )
-from audio_model.audio_inference import predict_audio
+
 from text_model.text_inference import predict_text
 from multimodal_fusion.fusion_engine import TruthLensFusionEngine
 
@@ -304,17 +305,21 @@ else:
                 old_frame.unlink()
 
             try:
+
                 with st.spinner("Extracting video frames..."):
+
                     extracted_frames = extract_upload_frames(
                         video_path,
                         video_frame_dir
                     )
+
             except (
                 FrameExtractionError,
                 FileNotFoundError,
                 OSError,
                 ValueError
             ) as error:
+
                 st.error(f"Could not extract video frames: {error}")
                 st.stop()
 
@@ -364,30 +369,25 @@ else:
                 )
 
             # ------------------------------------------
-            # VISUAL MODEL
+            # VISUAL RANDOM FOREST MODEL
             # ------------------------------------------
 
             st.divider()
-            st.header("🧑‍💻 Visual Analysis")
+            st.header("Visual Analysis")
 
             visual_result = None
 
             try:
 
                 with st.spinner(
-                    "Analyzing extracted frames with the visual model..."
+                    "Analyzing video with the Visual Random Forest model..."
                 ):
 
-                    visual_result = predict_visual(extracted_frames)
+                    visual_result = predict_visual_rf(video_path)
 
                 display_model_result(
-                    "Visual Model Prediction",
+                    "Visual Random Forest Prediction",
                     visual_result
-                )
-
-                st.caption(
-                    f"Frames analyzed: "
-                    f"{visual_result['frames_analyzed']}"
                 )
 
             except Exception as error:
@@ -395,11 +395,11 @@ else:
                 st.error(f"Visual analysis failed: {error}")
 
             # ------------------------------------------
-            # AUDIO MODEL
+            # AUDIO RANDOM FOREST MODEL
             # ------------------------------------------
 
             st.divider()
-            st.header("🎵 Audio Analysis")
+            st.header("Audio Analysis")
 
             audio_result = None
 
@@ -415,13 +415,13 @@ else:
                 try:
 
                     with st.spinner(
-                        "Analyzing audio with the audio classification model..."
+                        "Analyzing video audio with the Audio Random Forest model..."
                     ):
 
-                        audio_result = predict_audio(video_path)
+                        audio_result = predict_audio_rf(video_path)
 
                     display_model_result(
-                        "Audio Model Prediction",
+                        "Audio Random Forest Prediction",
                         audio_result
                     )
 
@@ -482,7 +482,6 @@ else:
                     if transcript:
 
                         with st.expander("View extracted transcript"):
-
                             st.write(transcript)
 
                     else:
@@ -507,8 +506,7 @@ else:
 
             # Only visual and audio predictions are used
             # for the experimental Real/Fake fusion.
-            # Text is a linguistic-risk signal and is
-            # deliberately excluded from this score.
+            # Text is deliberately excluded from this score.
 
             visual_fusion_input = None
             audio_fusion_input = None
@@ -594,6 +592,7 @@ else:
                             "components"
                         ]
                     ]
+
                     st.code(
                         " + ".join(calculation_terms)
                         + f" = {fusion['fake_score']:.4f}"
@@ -607,6 +606,7 @@ else:
                         )
 
                     if "text" in fusion["skipped_modalities"]:
+
                         st.caption(
                             "The text branch is displayed separately as "
                             "linguistic risk. It is excluded from this "
@@ -629,15 +629,21 @@ else:
                     consistency = fusion_report[
                         "consistency_analysis"
                     ]
+
                     if consistency["categorical_status"] == "disagreement":
-                        st.warning(
-                            consistency["summary"]
-                        )
+
+                        st.warning(consistency["summary"])
+
                     elif consistency["strong_agreement"]:
+
                         st.success(consistency["summary"])
+
                     elif consistency["categorical_status"] == "agreement":
+
                         st.info(consistency["summary"])
+
                     else:
+
                         st.info(consistency["summary"])
 
                     st.write(
@@ -647,6 +653,7 @@ else:
                             " "
                         ).capitalize()
                     )
+
                     st.write(
                         "**Agreement strength:**",
                         consistency["agreement_strength"].replace(
@@ -677,36 +684,33 @@ else:
 
             with st.expander("Prediction diagnostics"):
 
-                checkpoint_name = (
-                    visual_result.get("checkpoint_name")
-                    if visual_result is not None
-                    else get_visual_checkpoint_name()
-                )
-                checkpoint_label = (
-                    "Active visual checkpoint"
-                    if visual_result is not None
-                    else "Configured visual checkpoint"
-                )
-                st.write(f"**{checkpoint_label}:**", checkpoint_name)
-
                 if visual_result is not None:
-                    frame_scores = visual_result["frame_fake_probabilities"]
+
                     st.write(
-                        "**Frames analyzed:**",
-                        visual_result["frames_analyzed"]
-                    )
-                    st.write(
-                        "**Individual frame Fake scores:**",
-                        ", ".join(
-                            f"{score * 100:.2f}%"
-                            for score in frame_scores
+                        "**Visual model:**",
+                        visual_result.get(
+                            "model",
+                            "Visual Random Forest"
                         )
                     )
+
                     st.write(
-                        "**Mean visual Fake score:**",
+                        "**Visual prediction:**",
+                        visual_result["label"]
+                    )
+
+                    st.write(
+                        "**Visual Fake score:**",
                         f"{visual_result['fake_probability'] * 100:.2f}%"
                     )
+
+                    st.write(
+                        "**Visual confidence:**",
+                        f"{visual_result['confidence'] * 100:.2f}%"
+                    )
+
                 else:
+
                     st.write("**Visual score:** Unavailable")
 
                 audio_availability = {
@@ -714,7 +718,12 @@ else:
                     False: "No audio stream detected",
                     None: "Audio stream detection unavailable"
                 }[audio_status]
-                st.write("**Audio availability:**", audio_availability)
+
+                st.write(
+                    "**Audio availability:**",
+                    audio_availability
+                )
+
                 st.write(
                     "**Audio Fake score:**",
                     (
@@ -728,15 +737,28 @@ else:
                 )
 
                 if audio_status is False:
-                    text_availability = "Skipped: no audio stream detected"
+
+                    text_availability = (
+                        "Skipped: no audio stream detected"
+                    )
+
                 elif text_result is None:
+
                     text_availability = "Unavailable"
+
                 elif text_result.get("fake_probability") is None:
+
                     text_availability = "No classifiable speech"
+
                 else:
+
                     text_availability = "Available"
 
-                st.write("**Text availability:**", text_availability)
+                st.write(
+                    "**Text availability:**",
+                    text_availability
+                )
+
                 st.write(
                     "**Linguistic Risk Score:**",
                     (
@@ -748,18 +770,22 @@ else:
                         else "Unavailable"
                     )
                 )
+
                 st.caption(
                     "Linguistic risk is based on transcript patterns and "
                     "does not establish video authenticity or manipulation."
                 )
 
                 if fusion_report is not None:
+
                     fusion = fusion_report["fusion"]
                     effective_weights = fusion["effective_weights"]
+
                     st.write(
                         "**Modalities included in fusion:**",
                         ", ".join(fusion["modalities_used"])
                     )
+
                     st.write(
                         "**Effective fusion weights:**",
                         ", ".join(
@@ -767,19 +793,24 @@ else:
                             for name, weight in effective_weights.items()
                         )
                     )
+
                     st.write(
                         "**Final fusion score:**",
                         f"{fusion['fake_score'] * 100:.2f}%"
                     )
+
                     st.write(
                         "**Fusion decision threshold:**",
                         f"{fusion['decision_threshold'] * 100:.2f}%"
                     )
+
                     st.write(
                         "**Final assessment:**",
                         fusion["assessment"]
                     )
+
                 else:
+
                     st.write("**Fusion diagnostics:** Unavailable")
 
             # ------------------------------------------
@@ -797,15 +828,19 @@ else:
             explanation_items = []
 
             if visual_result is not None:
+
                 visual_score = visual_result.get("fake_probability")
+
                 if visual_score is not None:
+
                     explanation_items.append(
-                        "Visual model predicted "
+                        "Visual Random Forest model predicted "
                         f"{visual_result['label']} with a raw Fake score of "
-                        f"{visual_score * 100:.2f}% using "
-                        f"{visual_result['frames_analyzed']} frames."
+                        f"{visual_score * 100:.2f}%."
                     )
+
                 else:
+
                     explanation_items.append(
                         "Visual analysis completed, but its Fake score "
                         "was unavailable."
@@ -818,8 +853,11 @@ else:
                 )
 
             if audio_result is not None:
+
                 audio_score = audio_result.get("fake_probability")
+
                 if audio_score is not None:
+
                     audio_evidence = (
                         fusion_report["consistency_analysis"][
                             "modality_evidence"
@@ -827,6 +865,7 @@ else:
                         if fusion_report is not None
                         else {}
                     )
+
                     near_neutral_note = (
                         " Its score is near-neutral, not strong audio "
                         "evidence."
@@ -834,13 +873,16 @@ else:
                         == "near-neutral"
                         else ""
                     )
+
                     explanation_items.append(
-                        "Audio model predicted "
+                        "Audio Random Forest model predicted "
                         f"{audio_result['label']} with a raw Fake score of "
                         f"{audio_score * 100:.2f}%."
                         f"{near_neutral_note}"
                     )
+
                 else:
+
                     explanation_items.append(
                         "Audio analysis completed, but its Fake score "
                         "was unavailable."
@@ -853,8 +895,11 @@ else:
                 )
 
             if text_result is not None:
+
                 linguistic_risk = text_result.get("fake_probability")
+
                 if linguistic_risk is not None:
+
                     explanation_items.append(
                         "Text branch reported a Linguistic Risk Score of "
                         f"{linguistic_risk * 100:.2f}% "
@@ -862,7 +907,9 @@ else:
                         "This measures transcript patterns, not deepfake "
                         "probability, and is excluded from fusion."
                     )
+
                 else:
+
                     explanation_items.append(
                         "Text analysis did not produce a classifiable "
                         "linguistic-risk score and is excluded from fusion."
@@ -875,8 +922,11 @@ else:
                 )
 
             if fusion_report is not None:
+
                 fusion = fusion_report["fusion"]
+
                 components = fusion["score_calculation"]["components"]
+
                 formula = " + ".join(
                     (
                         f"({component['effective_weight']:.6f} × "
@@ -884,6 +934,7 @@ else:
                     )
                     for component in components
                 )
+
                 explanation_items.append(
                     "The experimental fusion score is the normalized "
                     "weighted mean of the available modality Fake scores: "
@@ -891,6 +942,7 @@ else:
                     f"({fusion['fake_score'] * 100:.2f}%). It is not a "
                     "calibrated probability."
                 )
+
                 explanation_items.append(
                     f"Assessment: {fusion['assessment']}; indication: "
                     f"{fusion['confidence_level']}; decision threshold: "
@@ -900,6 +952,7 @@ else:
                 consistency = fusion_report[
                     "consistency_analysis"
                 ]
+
                 explanation_items.append(consistency["summary"])
 
             for item in explanation_items:
